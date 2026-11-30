@@ -2,12 +2,10 @@ import argparse
 import random
 import sys
 from pathlib import Path
-
 import pandas as pd
 
 HERE = Path(__file__).resolve().parent
 PARENT = HERE.parent
-
 
 CONDITIONS = [
     "new", "used", "like new", "almost new", "brand new",
@@ -23,12 +21,22 @@ TAILS = [
     "araqelutyamb", "anvchar araqum", "lav gin", "shtap vacharvum e", "ezhan"
 ]
 
+COUNTRIES = [
+    "Armenia", "Russia", "Georgia", "Iran", "UAE", "USA", "Canada", "Germany", "France",
+    "Italy", "Spain", "Japan", "China", "South Korea", "Poland", "Czech Republic", "United Kingdom",
+    "Netherlands", "Belgium", "Switzerland", "Sweden", "Greece", "Cyprus", "Egypt", "India",
+    "Ukraine", "Belarus", "Bulgaria", "Romania", "Lithuania", "Latvia", "Thailand", "Vietnam"
+]
+
+COUNTRY_PHRASES = ["from {c}", "made in {c}", "imported from {c}", "{c} import", "{c}"]
+
 CITIES = [
     "Yerevan", "Gyumri", "Vanadzor", "Abovyan", "Hrazdan",
     "Vagharshapat", "Ejmiatsin", "Ashtarak", "Kapan", "Armavir",
     "Kentron", "Arabkir", "Nor Nork", "Ajapnyak", "Malatia",
     "Erebuni", "Davtashen", "Qanaqer Zeytun", "Avan", "Shengavit"
 ]
+
 
 COLORS = [
     "black", "white", "red", "blue", "green",
@@ -47,8 +55,8 @@ SKIP_WORDS = {
 }
 
 
-def extras_for(main, rng):
-    if main == "Real Estate":
+def extras_for(main_cat, rng):
+    if main_cat == "Real Estate":
         return rng.choice([
             f"{rng.randint(1, 5)} room", f"{rng.randint(1, 5)} senyak",
             f"{rng.randint(1, 4)} bedroom", f"{rng.randint(25, 250)} sq m",
@@ -57,70 +65,70 @@ def extras_for(main, rng):
             "renovated", "veranorogvac", "kapital veranorogvac",
             "city center", "new building", "norakaruyc", "balcony", "patshgamb"
         ])
-    if main == "Vehicles":
+    if main_cat == "Vehicles":
         return rng.choice([
             str(rng.randint(1995, 2025)), f"{rng.randint(10, 300)}k km",
             f"{rng.randint(10, 300)} hazar km", "automatic", "avtomat",
             "manual", "mexanikakan", "hybrid", "electric", "petrol", "benzin",
             "diesel", "gaz", "4x4", "full option", rng.choice(COLORS)
         ])
-    if main == "Electronics":
+    if main_cat == "Electronics":
         return rng.choice([
             f"{rng.choice([32, 64, 128, 256, 512])}GB", "1TB",
             f"{rng.choice([8, 16, 32])}GB RAM", "with box", "tupov",
             "with charger", "licqavorichov", "unlocked", "sim free",
             "battery 100%", "no scratches", "aranc xaz", rng.choice(COLORS)
         ])
-    if main == "Appliances":
+    if main_cat == "Appliances":
         return rng.choice([
             "with warranty", "erashxiqov", "A+ class", "A++",
             "inverter", "no frost", "built in", "nerkarucvox",
             f"{rng.randint(1, 5)} years old", "low energy", rng.choice(COLORS)
         ])
-    if main in ("Clothing and Fashion", "Baby and Kids"):
+    if main_cat in ("Clothing and Fashion", "Baby and Kids"):
         return rng.choice([
             f"size {rng.choice(['XS', 'S', 'M', 'L', 'XL', 'XXL'])}",
             f"size {rng.randint(36, 46)}", f"chaps {rng.randint(36, 46)}",
             "cotton", "bambak", "leather", "kashve", "winter", "dzmerayin",
             "summer", "amarayin", "for kids", "mankakan", rng.choice(COLORS)
         ])
-    if main == "Home and Garden":
+    if main_cat == "Home and Garden":
         return rng.choice([
             "wooden", "payte", "metal", "modern", "classic",
             "foldable", "calvox", "handmade", "dzeragorc",
             f"{rng.randint(50, 220)} cm", "set of 4", "komplekt", rng.choice(COLORS)
         ])
-    if main == "Renovation and Construction":
+    if main_cat == "Renovation and Construction":
         return rng.choice([
             "wholesale", "mecacax", "retail", "manracax",
             "waterproof", "jradimackun", "heavy duty", "imported",
             f"{rng.randint(1, 50)} kg", f"{rng.randint(1, 20)} m", "new in pack"
         ])
-    if main == "Health and Beauty":
+    if main_cat == "Health and Beauty":
         return rng.choice([
             "organic", "natural", "bnakan", "hypoallergenic",
             f"{rng.choice([30, 50, 100, 150, 200])} ml", "sealed",
             "pak tupov", "original brand", "for dry skin", "for all skin types"
         ])
-    if main == "Hobbies and Sports":
+    if main_cat == "Hobbies and Sports":
         return rng.choice([
             "professional", "beginner", "sksnakneri hamar",
             "lightweight", "tetev", "carbon", "aluminum",
             f"{rng.choice([24, 26, 27, 29])} inch", "outdoor", rng.choice(COLORS)
         ])
-    if main == "Food and Beverages":
+    if main_cat == "Food and Beverages":
         return rng.choice([
             "homemade", "tnakan", "organic", "fresh", "tarm",
             "natural", "bnakan", "from village", "gyughakan",
             f"{rng.randint(1, 25)} kg", f"{rng.randint(1, 10)} L", "wholesale"
         ])
-    if main == "Pets and Animals":
+    if main_cat == "Pets and Animals":
         return rng.choice([
             "pure breed", "maqracegh", "vaccinated", "patvastvac",
             "young", "dekorativ", f"{rng.randint(2, 24)} months",
             f"{rng.randint(2, 24)} amsekan", "with passport", "pasportov"
         ])
-    if main == "Jobs":
+    if main_cat == "Jobs":
         return rng.choice([
             "full time", "amboghj druyq", "part time", "kes druyq",
             "remote", "heravar", "flexible schedule", "azat grafik",
@@ -128,13 +136,13 @@ def extras_for(main, rng):
             f"ashxatavardz {rng.randint(150, 800)} hazar",
             "no experience", "aranc pordzi", "experience required"
         ])
-    if main == "Services":
+    if main_cat == "Services":
         return rng.choice([
             "professional", "experienced", "pordzaru", "affordable",
             "matcheli", "all Yerevan", "amboghj Yerevanum",
             "same day", "arag", "free visit", "anvchar ayc", "24/7"
         ])
-    if main in ("Collectibles", "Business and Equipment"):
+    if main_cat in ("Collectibles", "Business and Equipment"):
         return rng.choice([
             "vintage", "antique", "hnadaryan", "rare", "hazvagyut",
             "industrial", "artadrakan", "commercial", "working condition",
@@ -175,12 +183,24 @@ def make_title(seed_word, main_cat, rng):
         parts.append(rng.choice(TAILS))
     if rng.random() < 0.30:
         parts.append(rng.choice(CITIES))
+    if rng.random() < 0.08:
+        parts.append(rng.choice(COUNTRY_PHRASES).format(c=rng.choice(COUNTRIES)))
 
     title = " ".join(parts)
     if rng.random() < 0.12:
         title = add_typo(title, rng)
     return title.lower() if rng.random() < 0.5 else title.capitalize()
 
+def new_title(pool, main_cat, rng, seen, tries=30):
+    """Make a title that was not made before (case is ignored, across ALL categories)."""
+    for _ in range(tries):
+        title = make_title(rng.choice(pool), main_cat, rng)
+        key = title.lower()
+        if key not in seen:
+            seen.add(key)
+            return title
+        
+    return None
 
 def get_seeds_by_category(categories, keywords):
     seeds_map = {}
@@ -212,6 +232,7 @@ def main():
     seeds_map = get_seeds_by_category(CATEGORIES, KEYWORDS)
 
     rows = []
+    seen = set()
     for path, words in seeds_map.items():
         main_cat = path.split(" > ", 1)[0]
         if len(words) >= 4:
@@ -222,13 +243,15 @@ def main():
             per_split = {"train": int(args.per_sub * 0.8), "test": int(args.per_sub * 0.2)}
             for split_name, pool in pools.items():
                 for _ in range(per_split[split_name]):
-                    w = rng.choice(pool)
-                    rows.append({"title": make_title(w, main_cat, rng), "category": path, "split": split_name})
+                    title = new_title(pool, main_cat, rng, seen)
+                    if title:
+                        rows.append({"title": title, "category": path, "split": split_name})
         else:
             for i in range(args.per_sub):
-                w = rng.choice(words)
                 split_name = "test" if i < int(args.per_sub * 0.2) else "train"
-                rows.append({"title": make_title(w, main_cat, rng), "category": path, "split": split_name})
+                title = new_title(words, main_cat, rng, seen)
+                if title:
+                    rows.append({"title": title, "category": path, "split": split_name})
 
     df = pd.DataFrame(rows).drop_duplicates(subset=["title"]).sample(frac=1, random_state=args.seed).reset_index(drop=True)
 
