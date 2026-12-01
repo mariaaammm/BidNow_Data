@@ -312,9 +312,3 @@ Or with Docker: `docker compose up -d`, then open http://localhost:3000 (Metabas
 **What was tested:** `schema.sql`, `load_db.sh` and all 8 queries ran on a real PostgreSQL 18.4 with the sample
 data (32,359 users, 2,000 listings, about 30,000 bids; all constraints passed). Query 7 treats the time of the newest bid as "now", so it also works on an older snapshot. **Not tested:** `docker-compose.yml`
 and Metabase, because Docker is not available in my workspace. If Docker complains, check the file paths first.
-
-## Be honest about this when presenting
-- The data is a US eBay dataset with 3 items, in dollars, from an old period. Prices are not valid for an Armenian
-  marketplace; the **behaviour** (bid timing, effect of opening bid) is the useful part.
-- The price advisor only knows items it was trained on. For real BidNow use, collect local data and retrain.
-- Everything here is a first version to agree on with Core (schema) and DevOps (database).
