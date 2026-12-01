@@ -1,7 +1,7 @@
 """
 Experiment 1: target transformation and loss function, on the development set only.
 
-    python experiment1.py
+    python experiments/experiment1.py
 
 Every candidate is fitted on exactly the same fixed development splits as the baseline (evaluation_protocol.py),
 so differences are paired. The locked holdout is never loaded. Nothing here changes price_advisor.py or the saved model.
@@ -19,11 +19,16 @@ from sklearn.linear_model import QuantileRegressor
 from sklearn.preprocessing import StandardScaler
 from scipy.stats import t as student_t
 
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))  # the project folder holds price_advisor.py and evaluation_protocol.py
+
 import evaluation_protocol as ep
 import price_advisor as pa
 
 warnings.filterwarnings("ignore")
-HERE = ep.HERE
+HERE = Path(__file__).resolve().parent
 TARGETS = {"log": (np.log, np.exp), "sqrt": (np.sqrt, np.square)}
 
 

@@ -1,7 +1,7 @@
 """
 Experiment 2A, stage 1 (diagnostic only): how often does the unchanged hybrid predict below the opening bid?
 
-    python experiment2a_diagnostic.py
+    python experiments/experiment2a_diagnostic.py
 
 Uses the fixed development splits of evaluation_protocol.py and the baseline's own point predictions and 80% ranges.
 Nothing is clipped or changed. The locked holdout is never loaded.
@@ -9,10 +9,15 @@ Nothing is clipped or changed. The locked holdout is never loaded.
 import numpy as np
 import pandas as pd
 
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))  # the project folder holds price_advisor.py and evaluation_protocol.py
+
 import evaluation_protocol as ep
 import price_advisor as pa
 
-HERE = ep.HERE
+HERE = Path(__file__).resolve().parent
 
 
 def band_labels(dev):

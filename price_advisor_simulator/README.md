@@ -8,7 +8,7 @@ Palm Pilot M515 PDA, Xbox game console). No server or API is needed; everything 
 |---|---|
 | `price_advisor.py` | Predicts a listing's final price, a price range, a suggested opening bid and a tip. `model.joblib` (created by `train`, not in git) is its saved model |
 | `benchmark_price_advisor.py`, `price_advisor_benchmark.csv` | Reproducible comparison of 6 model types x 5 feature sets under 2 validation schemes (see section 1) |
-| `experiment1.py`, `experiment2a_diagnostic.py`, `experiment2a_stage2.py`, `exp1_*.csv`, `exp2a_*.csv` | Experiment 1 (losses and targets) and Experiment 2A (opening-bid floor): scripts and results, development data only |
+| `experiments/` | Experiment 1 (losses and targets) and Experiment 2A (opening-bid floor): scripts and result CSVs, development data only. Run from this folder, e.g. `python experiments/experiment1.py` |
 | `evaluation_protocol.py`, `holdout_auctions.csv`, `dev_protocol.json`, `dev_baseline_report.csv`, `dev_paired_comparison.csv` | Locked 20% holdout, fixed development splits and the baseline report (see "Evaluation protocol" below) |
 | `live_forecast.py` | Predicts the final price of a RUNNING auction from the bids so far |
 | `simulator.py` | Generates fake users, listings and bids that behave like the real data (2 modes: machine learning or statistics) |
@@ -72,8 +72,8 @@ is as good or slightly better than the hybrid, and 13.6% / 0.274 (strict), which
 seen. That strict advantage is suggestive, not established: its corrected uncertainty range includes zero (`dev_paired_comparison.csv`).
 The hybrid was originally chosen using all 628 auctions, so its holdout results will be a historical, optimistic baseline and must not be used to choose a model.
 
-- **Experiment 1** (`experiment1.py`, `exp1_*.csv`): six alternative losses and target transforms were tested against the hybrid on the same splits. None reliably beat it, so the hybrid stayed.
-- **Experiment 2A** (`experiment2a_*.py`, `exp2a_*.csv`): the opening-bid floor on the lower end of the range left coverage identical and made the range about 3% narrower on average (more for high opening bids). It was adopted; the point prediction was not changed.
+- **Experiment 1** (`experiments/experiment1.py`, `experiments/exp1_*.csv`): six alternative losses and target transforms were tested against the hybrid on the same splits. None reliably beat it, so the hybrid stayed.
+- **Experiment 2A** (`experiments/experiment2a_*.py`, `experiments/exp2a_*.csv`): the opening-bid floor on the lower end of the range left coverage identical and made the range about 3% narrower on average (more for high opening bids). It was adopted; the point prediction was not changed.
 - The development metrics above describe the unclipped range for coverage and width in `dev_baseline_report.csv`; coverage is unchanged by the floor.
 
 ### How it was tested

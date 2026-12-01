@@ -1,7 +1,7 @@
 """
 Experiment 2A, stage 2: clip the LOWER bound of the baseline's 80% range at the opening bid. Nothing else changes.
 
-    python experiment2a_stage2.py
+    python experiments/experiment2a_stage2.py
 
 new_lower = min(max(lower, opening bid), upper)
 The point prediction, the upper bound, the model and the evaluation protocol are untouched; the locked holdout is never loaded.
@@ -15,11 +15,16 @@ import numpy as np
 import pandas as pd
 from scipy.stats import t as student_t
 
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))  # the project folder holds price_advisor.py and evaluation_protocol.py
+
 import evaluation_protocol as ep
 import experiment2a_diagnostic as diag
 import price_advisor as pa
 
-HERE = ep.HERE
+HERE = Path(__file__).resolve().parent
 
 
 def clip_lower(lo, hi, ob):
