@@ -27,8 +27,9 @@ def run(*args, cwd=HERE):
 
 
 def main():
-    # the tests retrain with --no-eval, which rewrites these report files: put the real ones back afterwards
-    keep = {f: f.read_bytes() for f in (HERE / "price_advisor_report.json", HERE / "live_forecast_report.json") if f.exists()}
+    # the tests retrain with --no-eval, which rewrites the reports and the saved models: put the real ones back afterwards
+    protected = ("price_advisor_report.json", "live_forecast_report.json", "model.joblib", "live_model.joblib")
+    keep = {HERE / f: (HERE / f).read_bytes() for f in protected if (HERE / f).exists()}
     try:
         run_checks()
     finally:
@@ -98,6 +99,41 @@ def run_checks():
     check("advisor fits when every auction has the same opening bid (no crash in the strict-range step)",
           pa.PriceAdvisor().fit(one_group).predict("X", 7, 1.0)["expected_final_price"] > 0)
 
+    # ---- opening-bid floor on the lower end of the range (only the lower end may change)
+    def raw_range(m, item, days, ob):
+        mu = float(m._predict_log(m._X([item], [days], [ob]))[0])
+        e, (ql, qh) = np.exp(mu), m.resid_q[item]
+        return e, min(np.exp(mu + ql), e), max(np.exp(mu + qh), e)
+
+    item, days = "Cartier wristwatch", 7
+    e, lo0, hi0 = raw_range(adv, item, days, 1.0)
+    inside, below, above = (lo0 + hi0) / 2, lo0 * 0.5, 1e6  # far above anything the model would predict
+    out = adv.predict(item, days, inside)
+    check("floor: lower end is raised to the opening bid when it is below it",
+          out["range_80pct"][0] == round(inside, 2) and out["range_80pct"][0] > round(lo0, 2))
+    out2 = adv.predict(item, days, below)
+    check("floor: lower end is unchanged when already above the opening bid", out2["range_80pct"][0] == round(raw_range(adv, item, days, below)[1], 2))
+    out3 = adv.predict(item, days, above)
+    e3, lo3, hi3 = raw_range(adv, item, days, above)
+    check("floor: opening bid above the whole range gives lower end = upper end, never above it",
+          out3["range_80pct"][0] == out3["range_80pct"][1] == round(hi3, 2))
+    grid = [(i, d, ob) for i in adv.items for d in (3, 5, 7) for ob in (0.01, 1, 9.99, 50, 150, 300, 600, 1500)]
+    same_point = same_high = valid = never_lower = True
+    for i, d, ob in grid:
+        o, (e_, l_, h_) = adv.predict(i, d, ob), raw_range(adv, i, d, ob)
+        same_point &= o["expected_final_price"] == round(e_, 2)
+        same_high &= o["range_80pct"][1] == round(h_, 2)
+        valid &= o["range_80pct"][0] <= o["range_80pct"][1]
+        never_lower &= o["range_80pct"][0] >= round(l_, 2)
+    check(f"floor: point prediction and upper end never change ({len(grid)} item/length/opening-bid cases)", same_point and same_high)
+    check("floor: range is always valid (lower <= upper) and the lower end is never lowered", valid and never_lower)
+    broken = pd.DataFrame({"item": ["X"] * 40, "duration_days": [7] * 40, "openbid": [30.0] * 40, "price": np.linspace(10, 29, 40)})
+    check("floor is skipped when the training data breaks 'price >= opening bid'",
+          not pa.PriceAdvisor().fit(broken).price_floor_holds and adv.price_floor_holds)
+    old = joblib.load(HERE / "model.joblib")
+    check("a model saved before this change still loads and predicts",
+          old.predict("Xbox game console", 7, 9.99)["expected_final_price"] > 0)
+
     # ---- live forecast
     r = run("live_forecast.py", "train")
     check("live forecast trains", r.returncode == 0, r.stderr[-300:])
@@ -145,6 +181,53 @@ def run_checks():
           f"{r50.real} vs {r50.simulated}")
     v3 = v.loc["median opening bid, 3-day auctions"]
     check("ML mode: 3-day opening bids are realistic (not ~10)", v3.simulated > 50, f"{v3.simulated}")
+
+    # ---- evaluation protocol: locked holdout, fixed development splits, once-only guard
+    import evaluation_protocol as ep
+    result_before = ep.RESULT_FILE.read_bytes() if ep.RESULT_FILE.exists() else None  # must be identical after the tests
+    full = pa.load_auctions(HERE / "auction.csv", keep_id=True)
+    check("keep_id adds unique auction ids and leaves the other columns unchanged",
+          full.auctionid.is_unique and full.drop(columns="auctionid").equals(a))
+    saved = pd.read_csv(ep.HOLDOUT_FILE)
+    shuffled = full.sample(frac=1, random_state=4).reset_index(drop=True)
+    check("holdout is reproducible and independent of row order",
+          ep.make_holdout(full).auctionid.tolist() == saved.auctionid.tolist() == ep.make_holdout(shuffled).auctionid.tolist())
+    dev, _ = ep.load_split()  # the held-out part is discarded; routine tests only compare auction ids, never prices
+    check("development and holdout are disjoint and cover all 628 auctions",
+          set(dev.auctionid) | set(saved.auctionid) == set(full.auctionid) and not set(dev.auctionid) & set(saved.auctionid)
+          and len(dev) + len(saved) == 628)
+    tiers = ep.split_summary(full, saved)
+    check("every item/price-tier group has at least 9 holdout and 36 development auctions",
+          tiers.holdout.min() >= 9 and tiers.development.min() >= 36, f"{tiers.holdout.min()}/{tiers.development.min()}")
+    check("holdout share is about 20% for every item",
+          all(abs(s - 0.2) < 0.01 for s in (saved.item.value_counts() / full.item.value_counts())))
+    check("development split fingerprint is stable and matches dev_protocol.json",
+          ep.fingerprint(dev) == ep.fingerprint(dev.sample(frac=1, random_state=1).sort_values("auctionid").reset_index(drop=True))
+          == json.loads(ep.PROTOCOL_FILE.read_text())["development"]["split_fingerprint"])
+    res, _ = ep.cross_validate(dev, ep.baseline_predictor, False, repeats=1)
+    adv = pa.evaluate(dev, repeats=1, seed=ep.DEV_SEED)["overall"]["model"]
+    harness = ep.score(res["hybrid (current)"]["P"], dev.price.values)
+    check("harness and price_advisor.evaluate agree on the hybrid (one repeat, same splits)",
+          abs(harness["MedAPE_pct"] - adv["median_abs_pct_err"]) < 0.06 and abs(harness["MAE"] - adv["MAE"]) < 0.01,
+          f"{harness['MedAPE_pct']:.2f} vs {adv['median_abs_pct_err']}, {harness['MAE']:.2f} vs {adv['MAE']}")
+    r = run("evaluation_protocol.py", "final")
+    check("final refuses to run without --confirm", r.returncode != 0 and "--confirm" in (r.stdout + r.stderr))
+    # The final holdout evaluation is never run here. These checks only look at its guards and at the protected files.
+    h = run("evaluation_protocol.py", "final", "--help")
+    check("final holdout evaluation is still available (final --confirm)",
+          h.returncode == 0 and "--confirm" in h.stdout and callable(ep.final_holdout))
+    existing = tmp / "holdout_result.json"
+    existing.write_text('{"placeholder": true}', encoding="utf-8")
+    try:
+        ep.final_holdout(dev, dev.iloc[:0], result_path=existing)  # empty holdout frame: nothing could be scored anyway
+        refused = False
+    except SystemExit:
+        refused = True
+    check("once-only guard refuses a second holdout evaluation (nothing scored)",
+          refused and existing.read_text(encoding="utf-8") == '{"placeholder": true}')
+    check("results are labelled as a historical, biased baseline for the hybrid", "historical" in ep.BIASED and "optimistic" in ep.BIASED)
+    after = ep.RESULT_FILE.read_bytes() if ep.RESULT_FILE.exists() else None
+    check("the tests did not create, change or delete holdout_result.json", after == result_before)
 
     n_bad = results.count(False)
     print(f"\n{len(results) - n_bad}/{len(results)} checks passed")

@@ -1,0 +1,25 @@
+validation,comparison,group,n,MALE_difference,bootstrap_low,bootstrap_high,corrected_low,corrected_high
+ordinary,hybrid (current) minus previous GB (depth 2),all,502,0.0006,-0.0048,0.0059,-0.007,0.0083
+ordinary,hybrid (current) minus previous GB (depth 2),Cartier wristwatch,109,0.0058,-0.0153,0.0276,-0.0259,0.0375
+ordinary,hybrid (current) minus previous GB (depth 2),Palm Pilot M515 PDA,274,0.0012,-0.0018,0.004,-0.0027,0.0051
+ordinary,hybrid (current) minus previous GB (depth 2),Xbox game console,119,-0.0054,-0.0099,-0.0011,-0.0131,0.0024
+ordinary,hybrid (current) minus item median,all,502,-0.0329,-0.0499,-0.0168,-0.0528,-0.0131
+ordinary,hybrid (current) minus item median,Cartier wristwatch,109,-0.1413,-0.2145,-0.0718,-0.233,-0.0496
+ordinary,hybrid (current) minus item median,Palm Pilot M515 PDA,274,-0.0045,-0.008,-0.0009,-0.0085,-0.0004
+ordinary,hybrid (current) minus item median,Xbox game console,119,0.0008,-0.0071,0.0087,-0.0114,0.0131
+ordinary,previous GB (depth 2) minus item median,all,502,-0.0336,-0.0519,-0.0167,-0.055,-0.0121
+ordinary,previous GB (depth 2) minus item median,Cartier wristwatch,109,-0.1471,-0.2267,-0.0768,-0.2459,-0.0483
+ordinary,previous GB (depth 2) minus item median,Palm Pilot M515 PDA,274,-0.0057,-0.0107,-0.0004,-0.0108,-0.0006
+ordinary,previous GB (depth 2) minus item median,Xbox game console,119,0.0062,-0.0028,0.0148,-0.0081,0.0205
+strict,hybrid (current) minus previous GB (depth 2),all,502,-0.0291,-0.0427,-0.0148,-0.098,0.0398
+strict,hybrid (current) minus previous GB (depth 2),Cartier wristwatch,109,0.0053,-0.0493,0.0573,-0.0377,0.0483
+strict,hybrid (current) minus previous GB (depth 2),Palm Pilot M515 PDA,274,-0.0521,-0.0671,-0.0382,-0.1778,0.0736
+strict,hybrid (current) minus previous GB (depth 2),Xbox game console,119,-0.0077,-0.016,0.0009,-0.0177,0.0023
+strict,hybrid (current) minus item median,all,502,-0.0297,-0.048,-0.0117,-0.0499,-0.0095
+strict,hybrid (current) minus item median,Cartier wristwatch,109,-0.1297,-0.2104,-0.0505,-0.2394,-0.0199
+strict,hybrid (current) minus item median,Palm Pilot M515 PDA,274,-0.0019,-0.0052,0.0016,-0.0069,0.003
+strict,hybrid (current) minus item median,Xbox game console,119,-0.0022,-0.0107,0.0065,-0.0139,0.0095
+strict,previous GB (depth 2) minus item median,all,502,-0.0006,-0.0193,0.0177,-0.0626,0.0614
+strict,previous GB (depth 2) minus item median,Cartier wristwatch,109,-0.135,-0.2092,-0.0714,-0.2629,-0.007
+strict,previous GB (depth 2) minus item median,Palm Pilot M515 PDA,274,0.0502,0.0364,0.0649,-0.0741,0.1745
+strict,previous GB (depth 2) minus item median,Xbox game console,119,0.0055,-0.0071,0.0183,-0.0107,0.0217

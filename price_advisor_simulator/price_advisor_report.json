@@ -51,7 +51,7 @@
         "median_abs_pct_err": 48.1
       },
       "range_coverage_pct": 80.5,
-      "typical_high_over_low": 6.84
+      "typical_high_over_low": 6.71
     },
     "Palm Pilot M515 PDA": {
       "auctions": 343,
@@ -97,7 +97,7 @@
         "median_abs_pct_err": 16.8
       },
       "range_coverage_pct": 78.5,
-      "typical_high_over_low": 2.39
+      "typical_high_over_low": 2.36
     }
   },
   "strict_test": {
@@ -153,7 +153,7 @@
           "median_abs_pct_err": 42.1
         },
         "range_coverage_pct": 76.8,
-        "typical_high_over_low": 7.12
+        "typical_high_over_low": 6.78
       },
       "Palm Pilot M515 PDA": {
         "auctions": 343,
@@ -176,7 +176,7 @@
           "median_abs_pct_err": 6.8
         },
         "range_coverage_pct": 74.6,
-        "typical_high_over_low": 1.29
+        "typical_high_over_low": 1.28
       },
       "Xbox game console": {
         "auctions": 149,

@@ -1,0 +1,133 @@
+validation,group_type,group,n,metric,difference,bootstrap_low,bootstrap_high,corrected_low,corrected_high
+ordinary,overall,all,502,width_mean_usd,-12.422,-19.371,-7.08,-18.363,-6.481
+ordinary,overall,all,502,width_change_pct_of_point,-2.087,-2.659,-1.594,-2.854,-1.321
+ordinary,overall,all,502,coverage_pp,0.0,0.0,0.0,0.0,0.0
+ordinary,item,Cartier wristwatch,109,width_mean_usd,-43.355,-76.026,-18.795,-71.831,-14.88
+ordinary,item,Cartier wristwatch,109,width_change_pct_of_point,-2.761,-4.226,-1.628,-4.229,-1.294
+ordinary,item,Cartier wristwatch,109,coverage_pp,0.0,0.0,0.0,0.0,0.0
+ordinary,item,Palm Pilot M515 PDA,274,width_mean_usd,-4.281,-5.805,-2.942,-7.063,-1.499
+ordinary,item,Palm Pilot M515 PDA,274,width_change_pct_of_point,-1.836,-2.496,-1.272,-3.054,-0.617
+ordinary,item,Palm Pilot M515 PDA,274,coverage_pp,0.0,0.0,0.0,0.0,0.0
+ordinary,item,Xbox game console,119,width_mean_usd,-2.833,-4.874,-1.14,-5.329,-0.338
+ordinary,item,Xbox game console,119,width_change_pct_of_point,-2.05,-3.509,-0.868,-3.883,-0.217
+ordinary,item,Xbox game console,119,coverage_pp,0.0,0.0,0.0,0.0,0.0
+ordinary,opening-bid band,under 5%,234,width_mean_usd,0.0,0.0,0.0,0.0,0.0
+ordinary,opening-bid band,under 5%,234,width_change_pct_of_point,0.0,0.0,0.0,0.0,0.0
+ordinary,opening-bid band,under 5%,234,coverage_pp,0.0,0.0,0.0,0.0,0.0
+ordinary,opening-bid band,5-25%,56,width_mean_usd,0.0,0.0,0.0,0.0,0.0
+ordinary,opening-bid band,5-25%,56,width_change_pct_of_point,0.0,0.0,0.0,0.0,0.0
+ordinary,opening-bid band,5-25%,56,coverage_pp,0.0,0.0,0.0,0.0,0.0
+ordinary,opening-bid band,25-60%,65,width_mean_usd,-2.742,-4.719,-1.102,-6.114,0.63
+ordinary,opening-bid band,25-60%,65,width_change_pct_of_point,-0.529,-0.89,-0.187,-1.17,0.112
+ordinary,opening-bid band,25-60%,65,coverage_pp,0.0,0.0,0.0,0.0,0.0
+ordinary,opening-bid band,60-90%,90,width_mean_usd,-4.35,-7.588,-1.898,-8.433,-0.268
+ordinary,opening-bid band,60-90%,90,width_change_pct_of_point,-1.61,-2.306,-1.004,-2.933,-0.287
+ordinary,opening-bid band,60-90%,90,coverage_pp,0.0,0.0,0.0,0.0,0.0
+ordinary,opening-bid band,over 90%,57,width_mean_usd,-99.405,-156.578,-58.481,-148.702,-50.108
+ordinary,opening-bid band,over 90%,57,width_change_pct_of_point,-15.239,-18.368,-12.625,-19.677,-10.801
+ordinary,opening-bid band,over 90%,57,coverage_pp,0.0,0.0,0.0,0.0,0.0
+ordinary,item x band,Cartier wristwatch | under 5%,50,width_mean_usd,0.0,0.0,0.0,0.0,0.0
+ordinary,item x band,Cartier wristwatch | under 5%,50,width_change_pct_of_point,0.0,0.0,0.0,0.0,0.0
+ordinary,item x band,Cartier wristwatch | under 5%,50,coverage_pp,0.0,0.0,0.0,0.0,0.0
+ordinary,item x band,Cartier wristwatch | 5-25%,18,width_mean_usd,0.0,0.0,0.0,0.0,0.0
+ordinary,item x band,Cartier wristwatch | 5-25%,18,width_change_pct_of_point,0.0,0.0,0.0,0.0,0.0
+ordinary,item x band,Cartier wristwatch | 5-25%,18,coverage_pp,0.0,0.0,0.0,0.0,0.0
+ordinary,item x band,Cartier wristwatch | 25-60%,20,width_mean_usd,-8.912,-14.287,-3.691,-17.806,-0.017
+ordinary,item x band,Cartier wristwatch | 25-60%,20,width_change_pct_of_point,-1.719,-2.73,-0.767,-3.43,-0.008
+ordinary,item x band,Cartier wristwatch | 25-60%,20,coverage_pp,0.0,0.0,0.0,0.0,0.0
+ordinary,item x band,Cartier wristwatch | over 90%,18,width_mean_usd,-240.426,-387.429,-123.194,-368.756,-112.095
+ordinary,item x band,Cartier wristwatch | over 90%,18,width_change_pct_of_point,-13.012,-18.311,-8.321,-17.68,-8.345
+ordinary,item x band,Cartier wristwatch | over 90%,18,coverage_pp,0.0,0.0,0.0,0.0,0.0
+ordinary,item x band,Palm Pilot M515 PDA | under 5%,144,width_mean_usd,0.0,0.0,0.0,0.0,0.0
+ordinary,item x band,Palm Pilot M515 PDA | under 5%,144,width_change_pct_of_point,0.0,0.0,0.0,0.0,0.0
+ordinary,item x band,Palm Pilot M515 PDA | under 5%,144,coverage_pp,0.0,0.0,0.0,0.0,0.0
+ordinary,item x band,Palm Pilot M515 PDA | 5-25%,16,width_mean_usd,0.0,0.0,0.0,0.0,0.0
+ordinary,item x band,Palm Pilot M515 PDA | 5-25%,16,width_change_pct_of_point,0.0,0.0,0.0,0.0,0.0
+ordinary,item x band,Palm Pilot M515 PDA | 5-25%,16,coverage_pp,0.0,0.0,0.0,0.0,0.0
+ordinary,item x band,Palm Pilot M515 PDA | 25-60%,15,width_mean_usd,0.0,0.0,0.0,0.0,0.0
+ordinary,item x band,Palm Pilot M515 PDA | 25-60%,15,width_change_pct_of_point,0.0,0.0,0.0,0.0,0.0
+ordinary,item x band,Palm Pilot M515 PDA | 25-60%,15,coverage_pp,0.0,0.0,0.0,0.0,0.0
+ordinary,item x band,Palm Pilot M515 PDA | 60-90%,64,width_mean_usd,-0.877,-1.39,-0.433,-3.135,1.381
+ordinary,item x band,Palm Pilot M515 PDA | 60-90%,64,width_change_pct_of_point,-0.392,-0.619,-0.189,-1.408,0.625
+ordinary,item x band,Palm Pilot M515 PDA | 60-90%,64,coverage_pp,0.0,0.0,0.0,0.0,0.0
+ordinary,item x band,Palm Pilot M515 PDA | over 90%,35,width_mean_usd,-31.91,-36.753,-27.158,-42.818,-21.001
+ordinary,item x band,Palm Pilot M515 PDA | over 90%,35,width_change_pct_of_point,-13.654,-15.862,-11.538,-18.437,-8.872
+ordinary,item x band,Palm Pilot M515 PDA | over 90%,35,coverage_pp,0.0,0.0,0.0,0.0,0.0
+ordinary,item x band,Xbox game console | under 5%,40,width_mean_usd,0.0,0.0,0.0,0.0,0.0
+ordinary,item x band,Xbox game console | under 5%,40,width_change_pct_of_point,0.0,0.0,0.0,0.0,0.0
+ordinary,item x band,Xbox game console | under 5%,40,coverage_pp,0.0,0.0,0.0,0.0,0.0
+ordinary,item x band,Xbox game console | 5-25%,22,width_mean_usd,0.0,0.0,0.0,0.0,0.0
+ordinary,item x band,Xbox game console | 5-25%,22,width_change_pct_of_point,0.0,0.0,0.0,0.0,0.0
+ordinary,item x band,Xbox game console | 5-25%,22,coverage_pp,0.0,0.0,0.0,0.0,0.0
+ordinary,item x band,Xbox game console | 25-60%,30,width_mean_usd,0.0,0.0,0.0,0.0,0.0
+ordinary,item x band,Xbox game console | 25-60%,30,width_change_pct_of_point,0.0,0.0,0.0,0.0,0.0
+ordinary,item x band,Xbox game console | 25-60%,30,coverage_pp,0.0,0.0,0.0,0.0,0.0
+ordinary,item x band,Xbox game console | 60-90%,23,width_mean_usd,-5.024,-7.348,-2.968,-8.895,-1.154
+ordinary,item x band,Xbox game console | 60-90%,23,width_change_pct_of_point,-3.802,-5.694,-2.105,-6.783,-0.821
+ordinary,item x band,Xbox game console | 60-90%,23,coverage_pp,0.0,0.0,0.0,0.0,0.0
+strict,overall,all,502,width_mean_usd,-13.794,-21.273,-8.228,-20.634,-6.954
+strict,overall,all,502,width_change_pct_of_point,-2.376,-2.964,-1.842,-3.785,-0.967
+strict,overall,all,502,coverage_pp,0.0,0.0,0.0,0.0,0.0
+strict,item,Cartier wristwatch,109,width_mean_usd,-48.074,-84.662,-22.265,-86.539,-9.609
+strict,item,Cartier wristwatch,109,width_change_pct_of_point,-3.361,-4.931,-2.128,-6.253,-0.47
+strict,item,Cartier wristwatch,109,coverage_pp,0.0,0.0,0.0,0.0,0.0
+strict,item,Palm Pilot M515 PDA,274,width_mean_usd,-4.784,-6.314,-3.433,-10.526,0.959
+strict,item,Palm Pilot M515 PDA,274,width_change_pct_of_point,-2.032,-2.671,-1.437,-4.463,0.4
+strict,item,Palm Pilot M515 PDA,274,coverage_pp,0.0,0.0,0.0,0.0,0.0
+strict,item,Xbox game console,119,width_mean_usd,-3.143,-5.162,-1.421,-6.508,0.223
+strict,item,Xbox game console,119,width_change_pct_of_point,-2.267,-3.774,-1.048,-4.728,0.194
+strict,item,Xbox game console,119,coverage_pp,0.0,0.0,0.0,0.0,0.0
+strict,opening-bid band,under 5%,234,width_mean_usd,0.0,0.0,0.0,0.0,0.0
+strict,opening-bid band,under 5%,234,width_change_pct_of_point,0.0,0.0,0.0,0.0,0.0
+strict,opening-bid band,under 5%,234,coverage_pp,0.0,0.0,0.0,0.0,0.0
+strict,opening-bid band,5-25%,56,width_mean_usd,0.0,0.0,0.0,0.0,0.0
+strict,opening-bid band,5-25%,56,width_change_pct_of_point,0.0,0.0,0.0,0.0,0.0
+strict,opening-bid band,5-25%,56,coverage_pp,0.0,0.0,0.0,0.0,0.0
+strict,opening-bid band,25-60%,65,width_mean_usd,-3.65,-6.496,-1.323,-7.782,0.482
+strict,opening-bid band,25-60%,65,width_change_pct_of_point,-0.732,-1.244,-0.276,-1.647,0.184
+strict,opening-bid band,25-60%,65,coverage_pp,0.0,0.0,0.0,0.0,0.0
+strict,opening-bid band,60-90%,90,width_mean_usd,-6.008,-9.551,-3.418,-12.242,0.226
+strict,opening-bid band,60-90%,90,width_change_pct_of_point,-2.418,-3.198,-1.68,-4.929,0.094
+strict,opening-bid band,60-90%,90,coverage_pp,0.0,0.0,0.0,0.0,0.0
+strict,opening-bid band,over 90%,57,width_mean_usd,-107.838,-169.294,-65.621,-233.111,17.436
+strict,opening-bid band,over 90%,57,width_change_pct_of_point,-16.275,-19.261,-13.867,-22.62,-9.93
+strict,opening-bid band,over 90%,57,coverage_pp,0.0,0.0,0.0,0.0,0.0
+strict,item x band,Cartier wristwatch | under 5%,50,width_mean_usd,0.0,0.0,0.0,0.0,0.0
+strict,item x band,Cartier wristwatch | under 5%,50,width_change_pct_of_point,0.0,0.0,0.0,0.0,0.0
+strict,item x band,Cartier wristwatch | under 5%,50,coverage_pp,0.0,0.0,0.0,0.0,0.0
+strict,item x band,Cartier wristwatch | 5-25%,18,width_mean_usd,0.0,0.0,0.0,0.0,0.0
+strict,item x band,Cartier wristwatch | 5-25%,18,width_change_pct_of_point,0.0,0.0,0.0,0.0,0.0
+strict,item x band,Cartier wristwatch | 5-25%,18,coverage_pp,0.0,0.0,0.0,0.0,0.0
+strict,item x band,Cartier wristwatch | 25-60%,20,width_mean_usd,-11.864,-18.773,-5.082,-22.739,-0.989
+strict,item x band,Cartier wristwatch | 25-60%,20,width_change_pct_of_point,-2.378,-3.754,-1.088,-4.544,-0.212
+strict,item x band,Cartier wristwatch | 25-60%,20,coverage_pp,0.0,0.0,0.0,0.0,0.0
+strict,item x band,Cartier wristwatch | over 90%,18,width_mean_usd,-265.503,-420.72,-153.766,-429.597,-101.409
+strict,item x band,Cartier wristwatch | over 90%,18,width_change_pct_of_point,-15.874,-21.294,-11.682,-22.642,-9.106
+strict,item x band,Cartier wristwatch | over 90%,18,coverage_pp,0.0,0.0,0.0,0.0,0.0
+strict,item x band,Palm Pilot M515 PDA | under 5%,144,width_mean_usd,0.0,0.0,0.0,0.0,0.0
+strict,item x band,Palm Pilot M515 PDA | under 5%,144,width_change_pct_of_point,0.0,0.0,0.0,0.0,0.0
+strict,item x band,Palm Pilot M515 PDA | under 5%,144,coverage_pp,0.0,0.0,0.0,0.0,0.0
+strict,item x band,Palm Pilot M515 PDA | 5-25%,16,width_mean_usd,0.0,0.0,0.0,0.0,0.0
+strict,item x band,Palm Pilot M515 PDA | 5-25%,16,width_change_pct_of_point,0.0,0.0,0.0,0.0,0.0
+strict,item x band,Palm Pilot M515 PDA | 5-25%,16,coverage_pp,0.0,0.0,0.0,0.0,0.0
+strict,item x band,Palm Pilot M515 PDA | 25-60%,15,width_mean_usd,0.0,0.0,0.0,0.0,0.0
+strict,item x band,Palm Pilot M515 PDA | 25-60%,15,width_change_pct_of_point,0.0,0.0,0.0,0.0,0.0
+strict,item x band,Palm Pilot M515 PDA | 25-60%,15,coverage_pp,0.0,0.0,0.0,0.0,0.0
+strict,item x band,Palm Pilot M515 PDA | 60-90%,64,width_mean_usd,-2.624,-3.724,-1.601,-5.304,0.055
+strict,item x band,Palm Pilot M515 PDA | 60-90%,64,width_change_pct_of_point,-1.127,-1.574,-0.691,-2.278,0.025
+strict,item x band,Palm Pilot M515 PDA | 60-90%,64,coverage_pp,0.0,0.0,0.0,0.0,0.0
+strict,item x band,Palm Pilot M515 PDA | over 90%,35,width_mean_usd,-32.651,-37.438,-27.34,-51.269,-14.033
+strict,item x band,Palm Pilot M515 PDA | over 90%,35,width_change_pct_of_point,-13.845,-16.036,-11.801,-21.57,-6.121
+strict,item x band,Palm Pilot M515 PDA | over 90%,35,coverage_pp,0.0,0.0,0.0,0.0,0.0
+strict,item x band,Xbox game console | under 5%,40,width_mean_usd,0.0,0.0,0.0,0.0,0.0
+strict,item x band,Xbox game console | under 5%,40,width_change_pct_of_point,0.0,0.0,0.0,0.0,0.0
+strict,item x band,Xbox game console | under 5%,40,coverage_pp,0.0,0.0,0.0,0.0,0.0
+strict,item x band,Xbox game console | 5-25%,22,width_mean_usd,0.0,0.0,0.0,0.0,0.0
+strict,item x band,Xbox game console | 5-25%,22,width_change_pct_of_point,0.0,0.0,0.0,0.0,0.0
+strict,item x band,Xbox game console | 5-25%,22,coverage_pp,0.0,0.0,0.0,0.0,0.0
+strict,item x band,Xbox game console | 25-60%,30,width_mean_usd,0.0,0.0,0.0,0.0,0.0
+strict,item x band,Xbox game console | 25-60%,30,width_change_pct_of_point,0.0,0.0,0.0,0.0,0.0
+strict,item x band,Xbox game console | 25-60%,30,coverage_pp,0.0,0.0,0.0,0.0,0.0
+strict,item x band,Xbox game console | 60-90%,23,width_mean_usd,-6.48,-9.317,-3.999,-11.92,-1.041
+strict,item x band,Xbox game console | 60-90%,23,width_change_pct_of_point,-4.886,-7.013,-2.765,-9.017,-0.756
+strict,item x band,Xbox game console | 60-90%,23,coverage_pp,0.0,0.0,0.0,0.0,0.0
