@@ -21,7 +21,6 @@ There are two parts:
 | `v2/generate_data.py` | Makes fake labelled titles for the NLP model |
 | `v2/train_category_model.py` | Trains the NLP model, prints the scores, predicts categories |
 | `data/category_data.csv` | Created by `generate_data.py` (not in git) |
-| `v2/category_model.joblib` | Created by `train_category_model.py` (not in git) |
 
 ## Setup
 
