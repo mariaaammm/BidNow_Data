@@ -13,8 +13,8 @@ There are two parts:
 |---|---|
 | `categories.json` | Category tree (main > sub > leaf, 100 sub categories) |
 | `category_keywords.json` | Keywords per sub category (lowercase and singular) |
-| `category_keywords_en_extra.json` | More English keywords per sub category (brands, models, product types) |
-| `category_keywords_hy.json` | Armenian keywords (Armenian script) per sub category |
+| `category_keywords_arm.json` | More English keywords per sub category (brands, models, product types) |
+| `categories_arm.json` | Armenian keywords (Armenian script) per sub category |
 | `category_names_hy.json` | Armenian names of the main categories, sub categories and leaves (and of listing types and conditions) |
 | `category_preprocessing.py` | `clean()` and `classify()` |
 | `test_category_preprocessing.py` | 53 test cases for `classify()` |
