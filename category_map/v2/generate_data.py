@@ -30,11 +30,40 @@ COUNTRIES = [
 
 COUNTRY_PHRASES = ["from {c}", "made in {c}", "imported from {c}", "{c} import", "{c}"]
 
+# Armenian script versions of the filler words. Used when the base word is in Armenian script
+CONDITIONS_HY = ["նոր", "օգտագործված", "գերազանց վիճակում", "լավ վիճակում", "գրեթե նոր",
+                 "իդեալական վիճակում", "քիչ օգտագործված", "բնօրինակ"]
+TAILS_HY = ["շտապ", "սակարկելի", "գինը սակարկելի", "երաշխիքով", "առաքում", "անվճար առաքում",
+            "լավ գին", "շտապ վաճառվում է", "էժան", "հնարավոր է փոխանակում"]
+CITIES_HY = ["Երևան", "Գյումրի", "Վանաձոր", "Աբովյան", "Հրազդան", "Վաղարշապատ", "Էջմիածին", "Աշտարակ",
+             "Կապան", "Արմավիր", "Կենտրոն", "Արաբկիր", "Նոր Նորք", "Աջափնյակ", "Մալաթիա", "Էրեբունի",
+             "Դավթաշեն", "Քանաքեռ-Զեյթուն", "Ավան", "Շենգավիթ"]
+COLORS_HY = ["սև", "սպիտակ", "կարմիր", "կապույտ", "կանաչ", "մոխրագույն", "արծաթագույն", "ոսկեգույն",
+             "շագանակագույն", "վարդագույն", "բեժ"]
+COUNTRIES_HY = ["Հայաստան", "Ռուսաստան", "Վրաստան", "Իրան", "ԱՄԷ", "ԱՄՆ", "Կանադա", "Գերմանիա", "Ֆրանսիա",
+                "Իտալիա", "Իսպանիա", "Ճապոնիա", "Չինաստան", "Հարավային Կորեա", "Լեհաստան",
+                "Հունաստան", "Ուկրաինա", "Բելառուսիա"]
+COUNTRY_PHRASES_HY = ["{c}-ից", "{c}-ում արտադրված", "ներմուծված {c}-ից", "{c}"]
+HY_SHARE = 0.25   # an Armenian base word gets Armenian filler words in 75% of the titles (the rest are English or Latin)
+
+
+def is_armenian(text):
+    return any("\u0531" <= ch <= "\u0587" for ch in text)
+
+
 CITIES = [
     "Yerevan", "Gyumri", "Vanadzor", "Abovyan", "Hrazdan",
     "Vagharshapat", "Ejmiatsin", "Ashtarak", "Kapan", "Armavir",
     "Kentron", "Arabkir", "Nor Nork", "Ajapnyak", "Malatia",
-    "Erebuni", "Davtashen", "Qanaqer Zeytun", "Avan", "Shengavit"
+    "Erebuni", "Davtashen", "Qanaqer Zeytun", "Avan", "Shengavit",
+    "New York", "Los Angeles", "Chicago", "Houston", "Phoenix",
+    "Philadelphia", "San Antonio", "San Diego", "Dallas", "San Jose",
+    "Austin", "Seattle", "Denver", "Boston", "Miami",
+    "San Francisco", "Atlanta", "Washington", "Las Vegas", "Portland",
+    "London", "Manchester", "Birmingham", "Liverpool", "Edinburgh",
+    "Glasgow", "Bristol", "Leeds", "Dublin", "Belfast",
+    "Toronto", "Vancouver", "Montreal", "Calgary", "Ottawa",
+    "Sydney", "Melbourne", "Brisbane", "Perth", "Auckland"
 ]
 
 
@@ -53,6 +82,21 @@ SKIP_WORDS = {
     "ayl", "ayl baner", "amen inch", "aqsesuarner",
     "pahestamaser", "tarber", "kananc hamar", "tghamardkanc hamar"
 }
+
+
+def extras_for_hy(main_cat, rng):
+    if main_cat == "Real Estate":
+        return rng.choice([
+            f"{rng.randint(1, 5)} սենյականոց", f"{rng.randint(1, 5)} սենյակ", f"{rng.randint(1, 16)} հարկ",
+            f"{rng.randint(25, 250)} քմ", "կահավորված", "վերանորոգված", "կապիտալ վերանորոգված",
+            "կենտրոնում", "նորակառույց", "պատշգամբով"
+        ])
+    if main_cat == "Vehicles":
+        return rng.choice([str(rng.randint(1995, 2025)), f"{rng.randint(10, 300)} հզ կմ"])
+    return rng.choice([
+        rng.choice(COLORS_HY), "ձեռագործ", "ներմուծված", "բարձր որակի",
+        f"{rng.randint(2, 12)} հատ", "հավաքածու", "կոմպլեկտ"
+    ])
 
 
 def extras_for(main_cat, rng):
@@ -174,22 +218,29 @@ def add_typo(text, rng):
 
 
 def make_title(seed_word, main_cat, rng):
+    hy = is_armenian(seed_word)
+    conditions, tails, cities = (CONDITIONS_HY, TAILS_HY, CITIES_HY) if hy else (CONDITIONS, TAILS, CITIES)
+    extras = extras_for_hy if hy else extras_for
     parts = [seed_word]
     if rng.random() < 0.35:
-        parts.insert(0, rng.choice(CONDITIONS))
+        parts.insert(0, rng.choice(conditions))
     for _ in range(rng.randint(0, 2)):
-        parts.append(extras_for(main_cat, rng))
+        parts.append(extras(main_cat, rng))
     if rng.random() < 0.25:
-        parts.append(rng.choice(TAILS))
+        parts.append(rng.choice(tails))
     if rng.random() < 0.30:
-        parts.append(rng.choice(CITIES))
+        parts.append(rng.choice(cities))
     if rng.random() < 0.08:
-        parts.append(rng.choice(COUNTRY_PHRASES).format(c=rng.choice(COUNTRIES)))
+        if hy:
+            parts.append(rng.choice(COUNTRY_PHRASES_HY).format(c=rng.choice(COUNTRIES_HY)))
+        else:
+            parts.append(rng.choice(COUNTRY_PHRASES).format(c=rng.choice(COUNTRIES)))
 
     title = " ".join(parts)
     if rng.random() < 0.12:
         title = add_typo(title, rng)
     return title.lower() if rng.random() < 0.5 else title.capitalize()
+
 
 def new_title(pool, main_cat, rng, seen, tries=30):
     """Make a title that was not made before (case is ignored, across ALL categories)."""
@@ -202,7 +253,15 @@ def new_title(pool, main_cat, rng, seen, tries=30):
         
     return None
 
-def get_seeds_by_category(categories, keywords):
+# Armenian leaf names that say nothing about the category (like "accessories" and "other" in English)
+SKIP_WORDS_HY = {
+    "աքսեսուարներ", "պահեստամասեր", "պահեստամասեր և աքսեսուարներ", "աքսեսուարներ և պահեստամասեր",
+    "ծախսանյութեր", "յունիսեքս", "կանանց համար", "տղամարդկանց համար", "աղջիկների համար",
+    "տղաների համար", "նորածինների համար",
+}
+
+
+def get_seeds_by_category(categories, keywords, leaves_hy=None):
     seeds_map = {}
     for main, subs in categories.items():
         for sub, leaves in subs.items():
@@ -211,6 +270,9 @@ def get_seeds_by_category(categories, keywords):
             for leaf in leaves:
                 if leaf.lower() not in SKIP_WORDS:
                     words.add(leaf.lower())
+                leaf_hy = (leaves_hy or {}).get(f"{path} > {leaf}", "").lower()
+                if leaf_hy and not leaf_hy.startswith("այլ") and leaf_hy not in SKIP_WORDS_HY:
+                    words.add(leaf_hy)
             words = [w for w in words if w and w not in SKIP_WORDS]
             if words:
                 seeds_map[path] = sorted(words)
@@ -226,10 +288,10 @@ def main():
     args = parser.parse_args()
 
     sys.path.insert(0, args.map_dir)
-    from category_preprocessing import CATEGORIES, KEYWORDS
+    from category_preprocessing import CATEGORIES, KEYWORDS, NAMES_HY
 
     rng = random.Random(args.seed)
-    seeds_map = get_seeds_by_category(CATEGORIES, KEYWORDS)
+    seeds_map = get_seeds_by_category(CATEGORIES, KEYWORDS, NAMES_HY["leaf"])
 
     rows = []
     seen = set()
