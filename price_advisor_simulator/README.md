@@ -1,233 +1,113 @@
-# BidNow – Data team: price advisor + data simulator (all local)
+# BidNow – Price Advisor and Auction Data Simulator
 
-Built from `auction.csv`: 10,681 bids in 628 real auctions of 3 items (Cartier wristwatch,
-Palm Pilot M515 PDA, Xbox game console). No server or API is needed; everything runs from the command line.
+BidNow is an online auction marketplace project. This folder holds the work of its Data team:
 
-## What is in this folder
-| File | What it is |
-|---|---|
-| `price_advisor.py` | Predicts a listing's final price, a price range, a suggested opening bid and a tip. `model.joblib` (created by `train`, not in git) is its saved model |
-| `benchmark_price_advisor.py`, `price_advisor_benchmark.csv` | Reproducible comparison of 6 model types x 5 feature sets under 2 validation schemes (see section 1) |
-| `experiments/` | Experiment 1 (losses and targets) and Experiment 2A (opening-bid floor): scripts and result CSVs, development data only. Run from this folder, e.g. `python experiments/experiment1.py` |
-| `evaluation_protocol.py`, `holdout_auctions.csv`, `dev_protocol.json`, `dev_baseline_report.csv`, `dev_paired_comparison.csv` | Locked 20% holdout, fixed development splits and the baseline report (see "Evaluation protocol" below) |
-| `live_forecast.py` | Predicts the final price of a RUNNING auction from the bids so far |
-| `simulator.py` | Generates fake users, listings and bids that behave like the real data (2 modes: machine learning or statistics) |
-| `sim_ml.py` | The 3 machine learning models used by the simulator; `python sim_ml.py` tests them |
-| `categories.json` | Optional extra categories for the simulator (ASSUMED prices, edit them) |
-| `schema.sql` | DRAFT PostgreSQL schema (agree on it with the Core team) |
-| `queries.sql` | 8 ready dashboard queries for Metabase |
-| `load_db.sh`, `docker-compose.yml`, `db/` | Load the simulator output into PostgreSQL; optional Docker + Metabase |
-| `local_prices_template.csv` | Header for your own price data (see below) |
-| `test_project.py` | 54 automatic checks of everything (run `python test_project.py`, about 3 minutes) |
-| `.gitignore`, `.gitattributes` | Keep generated files out of git; keep Linux line endings in `.sh`/`.sql` files on Windows |
-| `sim_out/` | Created by `simulator.py`: `users.csv`, `listings.csv`, `bids.csv`, `validation.csv` (only `validation.csv` is kept in git) |
-| `price_advisor_report.json`, `live_forecast_report.json` | Saved evaluation results |
+- a **Price Advisor** that predicts the final price of an auction (with an 80% range and a suggested opening bid) from the item, the auction length and the opening bid;
+- a **live forecast** that updates that prediction while an auction is running;
+- an **auction data simulator** that generates realistic fake users, listings and bids for development, a PostgreSQL schema and dashboards.
+
+Everything runs locally from the command line; no server or API is needed. The models learn from `auction.csv`
+(10,681 bids in 628 past auctions of three items), so the supported items are exactly:
+**Cartier wristwatch**, **Palm Pilot M515 PDA** and **Xbox game console**. Prices are in US dollars.
+
+## Installation
+Tested with Python 3.13.18, NumPy 2.5.3, pandas 3.0.5, scikit-learn 1.9.1, SciPy 1.18.1 and joblib 1.6.0. No minimum version is specified. The saved `.joblib` models were written with these scikit-learn and NumPy versions; if loading fails after an upgrade or downgrade, run `python price_advisor.py train` and `python live_forecast.py train` to recreate them.
+```bash
+pip install -r requirements.txt
+```
+On Windows use `py -m pip install -r requirements.txt` and `py` instead of `python`. On an older processor, a NumPy error mentioning `X86_V2` is fixed by `pip install "numpy<2.4"`.
+
+`auction.csv` (the past-auction data set everything below learns from) is included in this folder.
 
 ## Quick start
 ```bash
-pip install pandas numpy scikit-learn joblib
-
-python price_advisor.py train
+python price_advisor.py train                       # fits the model and saves model.joblib (about 1 minute with evaluation)
 python price_advisor.py predict --item "Xbox game console" --days 7 --openbid 9.99
+python price_advisor.py items                       # lists the supported items
 python live_forecast.py train
 python live_forecast.py predict --item "Palm Pilot M515 PDA" --days 7 --openbid 1 --elapsed 5 --high 180 --bids 9
-python simulator.py                       # writes sim_out/*.csv, checks them, compares with the real data
-python simulator.py --mode stats         # same without machine learning (faster)
-python sim_ml.py                          # tests the 3 simulator models on auctions they have not seen
-python benchmark_price_advisor.py         # re-runs the whole model comparison of section 1 (3-6 minutes)
-python test_project.py                    # runs 54 automatic checks (inputs, files, reproducibility, quality)
+python simulator.py                                 # writes sim_out/*.csv, checks them, compares them with the real data
+python test_project.py                              # 60 automatic checks, about 2 minutes
 ```
-`train` takes about a minute because it also tests the model twice (ordinary and strict test, see section 1). Add `--no-eval` to skip the test.
+`predict` prints JSON: the expected final price, an 80% range, a suggested opening bid and a short tip.
 
-### If something fails on Windows
-- `pip` is not recognized: use `py -m pip install pandas numpy scikit-learn joblib`, and write `py` instead of `python` in the commands.
-- NumPy error mentioning `X86_V2` (older processor): run `py -m pip install "numpy<2.4"` and try again.
+## Project structure
+| File | Purpose |
+|---|---|
+| `price_advisor.py`, `model.joblib` | Price Advisor and its saved model (`model.joblib` is created by `train`) |
+| `live_forecast.py`, `live_model.joblib` | Final-price forecast for a running auction |
+| `evaluation_protocol.py`, `holdout_auctions.csv`, `dev_protocol.json` | Locked holdout and fixed development splits |
+| `dev_baseline_report.csv`, `dev_paired_comparison.csv` | Development evaluation of the Price Advisor |
+| `benchmark_price_advisor.py`, `price_advisor_benchmark.csv` | Comparison of model types on all 628 auctions (historical) |
+| `price_advisor_report.json`, `live_forecast_report.json` | Saved reports written by `train` |
+| `experiments/` | Scripts and result tables of two experiments on the development data (losses/targets; opening-bid floor) |
+| `simulator.py`, `sim_ml.py` | Data simulator and the learned models it uses in ML mode |
+| `simulator_validation.py`, `sim_out/validation*.csv` | Simulator validation script and its outputs |
+| `categories.json` | Optional extra simulator categories with ASSUMED prices |
+| `schema.sql`, `queries.sql`, `load_db.sh`, `db/`, `docker-compose.yml` | PostgreSQL schema, 8 dashboard queries, loader and optional Docker/Metabase setup |
+| `local_prices_template.csv` | Header for your own price data |
+| `test_project.py` | Automatic checks |
+| `requirements.txt`, `.gitignore`, `.gitattributes` | Dependencies and repository settings |
 
-## 1. Price advisor
-Input: item, auction length in days, opening bid. Output: expected final price, an 80% range,
-a suggested opening bid, and a tip. The commands and the saved model file are unchanged.
+## 1. Price Advisor
 
-**The model (changed in the November review).** Two simple models fitted on log(price) and averaged:
-a shallow gradient-boosting model (depth 1, Huber loss) and a linear Ridge model in which every item has its own
-slopes for duration and opening bid. Before, it was one depth-2 gradient-boosting model.
+### How it works
+Input: item, auction length in days, opening bid. The prediction is the average, in log space, of two models fitted on log(final price):
+1. **Gradient boosting** (depth 1, Huber loss, 150 trees, learning rate 0.05, subsample 0.8);
+2. **Ridge regression** (alpha 3) in which every item has its own slopes for duration and opening bid. It also uses the opening bid relative to the item's typical price and a "very low opening bid" flag (at most 1% of the typical price).
 
-### Selected model, saved file and evaluation (read this first)
-Three different things are easy to confuse:
+The item matters most, then the opening bid; the duration has almost no effect in this data (only 3-, 5- and 7-day auctions).
 
-| | What it is | Trained on |
-|---|---|---|
-| **Selected configuration** | The hybrid above: gradient boosting (depth 1, Huber loss, 150 trees, learning rate 0.05, subsample 0.8) and the per-item Ridge model (alpha 3), both on log(price) and averaged in log space. Code: `price_advisor.py` (`_new_models`, `_RidgeInteractions`, `PriceAdvisor`). The 80% range has its lower end raised to the opening bid (Experiment 2A). | – |
-| **Production file** `model.joblib` | The selected configuration fitted by `python price_advisor.py train`. It is regenerated by that command and is not tracked in git. | **All 628 auctions**, including the locked holdout. It is **not** the model evaluated by the development-only protocol. |
-| **Final evaluation model** | The same configuration fitted on the 502 development auctions only, scored once on the 126 held-out auctions by `python evaluation_protocol.py final --confirm`. | 502 development auctions. **Not run yet.** |
+**80% range.** The expected price plus the 10% and 90% quantiles of the model's out-of-fold errors per item (items with fewer than 30 auctions share one pooled range; errors come from ordinary and from unseen-opening-bid folds).
+**Opening-bid protection.** The final price is never below the opening bid (true for all 628 auctions), so the lower end of the range is raised to the opening bid, but never above the upper end. The expected price and the upper end do not change. For a high opening bid the expected price can therefore lie below the lower end of the range. The protection switches itself off if the training data contains a price below its opening bid.
+**Suggested opening bid and tip.** In the data, low opening bids attracted about three times more bids without lowering the final price; the advisor suggests about 10% of the expected price. This is observed data, not an experiment.
 
-**Why this configuration.** On the fixed development splits (502 auctions, 5-fold x 5 repeats, `evaluation_protocol.py baseline`):
+### Evaluation
+Evaluation uses one row per auction. Development results use 502 development auctions (5-fold cross-validation repeated 5 times with fixed splits, `evaluation_protocol.py baseline`); the item's typical price and every range come from the training part of a split only.
+- **Ordinary validation:** usual folds.
+- **Strict validation:** auctions with the same item and opening bid always stay on the same side of a split, so the model has never seen that opening bid for that item. It is harsher than real use; real use lies in between.
 
-| Development set | MedAPE | MALE | MAE | RMSE | 80% range coverage |
+| 502 development auctions | MedAPE | MALE | MAE | RMSE | 80% range coverage |
 |---|---|---|---|---|---|
-| Ordinary validation | 10.4% | 0.241 | 112.3 | 311.3 | 81.6% |
-| Strict validation (unseen opening bids) | 11.0% | 0.244 | 114.4 | 299.2 | 81.6% |
+| Ordinary: item median | 10.8% | 0.274 | 135.2 | 387.3 | – |
+| Ordinary: previous gradient boosting (depth 2) | 9.9% | 0.240 | 111.1 | 308.3 | – |
+| Ordinary: **Price Advisor** | 10.4% | 0.241 | 112.3 | 311.3 | 81.6% |
+| Strict: item median | 10.8% | 0.274 | 135.2 | 387.0 | – |
+| Strict: previous gradient boosting (depth 2) | 13.6% | 0.274 | 121.0 | 317.7 | – |
+| Strict: **Price Advisor** | 11.0% | 0.244 | 114.4 | 299.2 | 81.6% |
 
-The item median alone scores 10.8% / 0.274 (ordinary) and 10.8% / 0.274 (strict). The previous depth-2 boosting model scores 9.9% / 0.240 (ordinary), which
-is as good or slightly better than the hybrid, and 13.6% / 0.274 (strict), which is worse. The hybrid was kept for being more robust on opening bids it has not
-seen. That strict advantage is suggestive, not established: its corrected uncertainty range includes zero (`dev_paired_comparison.csv`).
-The hybrid was originally chosen using all 628 auctions, so its holdout results will be a historical, optimistic baseline and must not be used to choose a model.
+MedAPE is the median absolute percentage error; MALE is the mean absolute log error (lower is better for both). Coverage is that of the unclipped range; the opening-bid protection does not change coverage and made the range about 3% narrower on average.
+On familiar opening bids the Price Advisor is not more accurate than the depth-2 model; its advantage is robustness on opening bids it has not seen, and that advantage is suggestive, not established (the corrected confidence range in `dev_paired_comparison.csv` includes zero). The gain over the item median is clear on Cartier and small on Palm Pilot and Xbox. These numbers are from a small sample of 502 auctions.
 
-- **Experiment 1** (`experiments/experiment1.py`, `experiments/exp1_*.csv`): six alternative losses and target transforms were tested against the hybrid on the same splits. None reliably beat it, so the hybrid stayed.
-- **Experiment 2A** (`experiments/experiment2a_*.py`, `experiments/exp2a_*.csv`): the opening-bid floor on the lower end of the range left coverage identical and made the range about 3% narrower on average (more for high opening bids). It was adopted; the point prediction was not changed.
-- The development metrics above describe the unclipped range for coverage and width in `dev_baseline_report.csv`; coverage is unchanged by the floor.
+### Locked holdout
+126 of the 628 auctions (20%) are reserved as a holdout and listed in `holdout_auctions.csv`. The split is stratified by item and price tier and chosen by a fixed hash, so it never changes. `dev_protocol.json` stores a fingerprint of the development splits. The holdout is not used for training, tuning, simulator calibration or routine tests, and its evaluation (`python evaluation_protocol.py final --confirm`) is meant to be run once, at the very end; the guard against running it twice is a convenience, not proof. `model.joblib` produced by `python price_advisor.py train` is fitted on all 628 auctions, so it is not the model that a holdout evaluation would score.
 
-### How it was tested
-- One row per **auction** (628), never per bid. Same reproducible 5-fold splits for every model, balanced by item.
-  The item's "typical price" and every range are computed from the training part of each split only.
-- **Ordinary test:** the usual 5-fold cross-validation. 86% of the test auctions have an (item, opening bid) pair
-  that also appears in training (many sellers use 1, 9.99, ...).
-- **Strict test:** auctions with the same item and opening bid always stay on the same side of a split, so the model
-  never saw that opening bid for that item. It is harsher than real use but shows overfitting that the ordinary test hides.
-  Real use lies between the two.
-- Models were compared and chosen with split seed 42, then **confirmed with a different seed (777)**; the numbers below are from seed 777 (5-fold x 4).
+### Limits
+- 628 auctions, 3 items, one old US marketplace. Nothing is validated for other items, countries or current prices; retrain on your own data before relying on the numbers.
+- Cartier (price spread 200 to 1,850) causes most of the money error; its median error is about 50%.
+- Ranges are well calibrated on familiar opening bids and somewhat too narrow on unseen ones. Cartier ranges are wide.
+- The opening bid is a hint about value (sellers of valuable items start higher), not a cause of the price.
 
-| Ordinary test | Item-median baseline | Previous model | **Price advisor** |
-|---|---|---|---|
-| Mean error (MAE) | $142.48 | $112.20 | **$111.30** |
-| RMSE (punishes big misses) | 424.5 | 322.9 | **307.1** |
-| Median absolute error | $22.68 | **$20.48** | $21.42 |
-| Typical % error | 10.8% | **9.6%** | 10.2% |
-| 80% range contains the real price | - | 80.0% | 82.0% |
-
-| Strict test (unseen opening bids) | Item-median baseline | Previous model | **Price advisor** |
-|---|---|---|---|
-| Mean error (MAE) | $145.06 | $121.06 | **$113.82** |
-| RMSE | 427.1 | 349.7 | **320.5** |
-| Median absolute error | $24.25 | $26.74 | **$22.41** |
-| Typical % error | 11.1% | 12.9% | **10.8%** |
-| 80% range contains the real price | - | 69.1% | **76.9%** |
-
-Typical % error per item (baseline -> previous model -> price advisor):
-
-| | Ordinary test | Strict test |
-|---|---|---|
-| Cartier wristwatch (136) | 58.4 -> 45.0 -> 47.8 | 58.4 -> 42.3 -> 42.6 |
-| Palm Pilot (343) | 6.9 -> 5.3 -> 5.9 | 7.0 -> 8.7 -> 6.9 |
-| Xbox (149) | 18.7 -> 18.7 -> 17.1 | 18.6 -> 17.6 -> 17.2 |
-
-**Honest reading.** On opening bids the old model had already seen, the new model is *not* more accurate: its typical error is
-slightly worse (10.2% vs 9.6%) and the scale-free score (mean absolute log error) is a statistical tie
-(0.239 vs 0.236, difference +0.002, 95% interval -0.003 to +0.008). It is better on mean error and RMSE. On opening bids
-it has not seen, it is clearly better (0.246 vs 0.268, difference -0.022, interval -0.030 to -0.014). On Palm Pilot, where prices barely vary,
-the old model overfitted (8.7% typical error against 7.0% for the plain item median); the new one is about level with the median (6.9%), i.e. it adds nothing there but no longer hurts.
-So the gain is **robustness**, not a higher score on familiar listings. The older figure of "9.4%" came from different splits; on the same
-splits the previous model scores 9.6%. `python price_advisor.py train` prints both tests with a different seed (numbers move by about 0.5 points).
-
-### Model comparison (best feature set of each type; mean absolute log error, lower is better)
-| Model | Ordinary: MAE / typical % / score | Strict: MAE / typical % / score |
-|---|---|---|
-| Item-median baseline | 142.5 / 10.8% / 0.278 | 145.1 / 11.1% / 0.284 |
-| Gradient boosting depth 2 (previous) | 111.5 / 9.6% / 0.236 | 119.7 / 12.2% / 0.264 |
-| Random forest | 113.0 / 9.9% / 0.240 | 123.3 / 11.5% / 0.281 |
-| Extra trees | 116.4 / 10.1% / 0.244 | 129.8 / 11.2% / 0.267 |
-| HistGradientBoosting | 114.9 / 9.9% / 0.240 | 120.1 / 12.1% / 0.263 |
-| Ridge (no per-item slopes) | 121.5 / 15.2% / 0.278 | 145.4 / 11.4% / 0.285 |
-| **Price advisor (GB depth 1 + per-item Ridge)** | **111.3 / 10.2% / 0.239** | **113.8 / 10.8% / 0.246** |
-
-No model beats the previous one on the ordinary test (all differences are inside the noise; see the confidence intervals in
-`price_advisor_benchmark.csv`). Random forest, extra trees and HistGradientBoosting were no better and sometimes worse, so they were not adopted.
-Plain Ridge without item slopes cannot follow Cartier and is no better than the baseline. The chosen pair is the only one that is
-good in both tests. The price of that choice is the small loss in typical error on familiar opening bids and a second model to maintain.
-About 20 variants were tried in total (tree depth, leaf size, trees, loss, blends); picking the best of many on 628 auctions is a risk
-in itself, which is why the final choice was re-checked on splits it was not selected on. That does not remove the risk of the small sample.
-
-### Features
-- **Item** matters most, then **opening bid**. **Duration is almost irrelevant** in this data (only 3, 5 and 7-day auctions, 60% are 7-day).
-  Permutation importance on unseen auctions (rise in mean absolute log error when the feature is shuffled): item 0.30, opening bid 0.08,
-  duration 0.002. The advisor still takes the length as an input, because removing it changes nothing measurable and other markets
-  have other lengths; do not expect it to move the price here.
-- Item only: score 0.280. Item + duration: 0.281 (no gain). Item + opening bid: 0.236 (the whole gain).
-- **Opening bid relative to the item's typical price** (computed on training data only) did not help the boosted trees
-  (0.240 vs 0.236 ordinary; 0.284 vs 0.268 strict) and is used only inside the Ridge part, together with a "very low opening bid" flag
-  (at most 1% of the typical price, so it works in any currency).
-- The data holds no other facts that are known before an auction ends (no seller, description, photos or start day). The live forecast
-  (section 2) uses the bids so far and is kept separate on purpose: nothing from after the start is used here.
-
-### Price range (80%)
-The range is the prediction plus the 10% and 90% quantiles of the model's **out-of-fold errors, per item** (items with fewer than 30 auctions share one pooled range).
-**Opening-bid floor (added in Experiment 2A).** The final price is never below the opening bid (true for all 628 auctions), so the lower end
-of the range is raised to the opening bid, but never above the upper end. The expected price and the upper end do not change, and coverage
-cannot change. On the development splits the clipped range was about 3% narrower on average (more for high opening bids), with identical coverage.
-Because the expected price is not clipped, for a high opening bid (about 5% of cases, mostly Palm Pilot with an opening bid near or above the
-typical price) `expected_final_price` can sit below the lower end of the range. The floor is switched off automatically for training data in which
-some price is below its opening bid.
-Compared in the same nested way (the errors never include the auction being tested; seed 42, 5-fold x 6):
-
-| Range method | Coverage, ordinary test | Coverage, strict test |
-|---|---|---|
-| Errors per item (before) | 79.5% | 74.1% |
-| One range for all items | 80.3% (but Cartier 37%, Palm Pilot 100%) | 80.9% (same problem) |
-| Per item, finite-sample correction | 80.8% | 76.1% |
-| Quantile gradient boosting | 80.1% | 76.0% |
-| **Per item, errors from both kinds of fold (adopted)** | 81.3% | 76.9% |
-| Per item, errors from unseen-opening-bid folds only | 82.0% | 78.5% |
-
-The adopted method (errors from ordinary folds plus errors from unseen-opening-bid folds) raised strict coverage with almost no loss of sharpness.
-On the confirmation splits, old model with old ranges: 80.0% ordinary / 69.1% strict; new: 82.0% / 76.9%.
-What this does and does not show: ranges are **well calibrated on familiar opening bids and still too narrow (77% instead of 80%) on
-unseen ones**. Per item the width is very different: the high end is about 1.3x the low end for Palm Pilot, 2.4x for Xbox and 7x for Cartier. Coverage
-for 3-day auctions is lower (about 63% to 74% depending on the method; only 148 such auctions). With 136 Cartier auctions a coverage figure has
-an uncertainty of about 3 to 4 points, so do not read more into small differences.
-
-### Evaluation protocol (locked holdout)
-
-All numbers above and in `price_advisor_benchmark.csv` are **historical**: the hybrid model and its settings were chosen using
-all 628 auctions, so they are slightly optimistic and say nothing about a truly unseen test.
-From now on, development work uses only 502 development auctions; 126 auctions (20%) are held out and not touched until the very end.
-
-- **Split:** every item's auctions are cut into up to 3 price tiers (equal thirds, fewer tiers if a tier would have under 30 auctions).
-  Inside each item/tier group the auctions are ordered by `sha256("bidnow-holdout-v1|auctionid")` and the first 20% are held out.
-  Result: 9 to 23 held-out auctions per group, 126 in total, the same for every run and every row order. The list is in `holdout_auctions.csv`.
-- **Development comparisons:** 5-fold x 5 repeats, seed 1000, ordinary and strict, fixed for every model so models are compared on identical
-  splits and by paired differences. `dev_protocol.json` stores a fingerprint of these splits.
-- **Commands:** `python evaluation_protocol.py baseline` (development report), `python evaluation_protocol.py final --confirm` (holdout, once, at the very end).
-- **The once-only guard is a convenience, not proof.** `final` refuses to run twice, but anyone can delete the result file or use `--force`.
-  Independence of the holdout depends on nobody using it for decisions. Cartier has about 27 held-out auctions, so its holdout figures will be noisy.
-- **Confidence ranges in `dev_paired_comparison.csv`** are not significance tests. The bootstrap range treats test auctions as independent
-  but ignores that models are fitted on overlapping data; the corrected range (Nadeau-Bengio) allows for the overlap and is wider.
-  Repeated folds are not independent observations. When the two disagree, trust the wider one.
-
-### Limits of this data (say them out loud)
-- 628 auctions, 3 items, one old US marketplace, dollars. Nothing is validated for other items, other countries or today's prices.
-- Cartier (price spread 200 to 1,850) is where most of the money error is; its median error is still about 45%.
-- Xbox: the model is about 1.5 points better than the item median (17.1% vs 18.7%), which is within the noise for 149 auctions. There is no solid evidence that it predicts Xbox prices well.
-- The opening bid is a *hint* about value (sellers of valuable watches start higher), not a cause of the price.
-- Always retrain on your own data before using the numbers for decisions. The benchmark script reruns everything in a few minutes.
-
-**What the data says about opening bids** (from `price_advisor_report.json`; opening bid compared
-with the item's typical price):
-
-| Opening bid | Auctions | Median bids | Final price vs typical | Only one bid |
-|---|---|---|---|---|
-| under 5% | 291 | 23 | 1.00 | 0.3% |
-| 5-25% | 73 | 19 | 0.94 | 0% |
-| 25-60% | 81 | 13 | 0.98 | 0% |
-| 60-90% | 111 | 7 | 0.93 | 3.6% |
-| over 90% | 72 | 3.5 | 1.13 | 22.2% |
-
-A low opening bid attracted about 3 times more bids and the final price was not lower. That is why
-the advisor suggests opening at about 10% of the expected price. Careful: this is observed data, not
-an experiment. The "over 90%" row is high mostly because sellers of expensive items start high.
-
-**Using your own data (for example list.am prices).** One row per auction, one currency per item:
+### Using your own data
+One row per auction, one currency per item (`n_bids` is optional; see `local_prices_template.csv`):
 ```
-item,duration_days,openbid,price,n_bids        (n_bids is optional; see local_prices_template.csv)
+item,duration_days,openbid,price,n_bids
 ```
 ```bash
 python price_advisor.py train --data auction.csv my_prices.csv
 python price_advisor.py items
 ```
-CSV files saved by Excel work too (`;` separator, decimal comma like `9,99`, BOM, Windows encodings). Items with fewer than 10 rows are dropped with a warning. Aim for a few hundred rows per item. Without
-`n_bids`, the opening-bid tip uses only the rows that have it.
+Excel-style CSV files work (`;` separator, decimal comma, BOM). Items with fewer than 10 rows are dropped with a warning.
 
-## 2. Live forecast (for running auctions)
-Uses the highest bid so far, the number of bids and how much time has passed. Median error of the
-final-price guess, on auctions not used for training:
+### Other commands
+```bash
+python evaluation_protocol.py baseline     # development-only evaluation: rewrites dev_baseline_report.csv and dev_paired_comparison.csv
+python benchmark_price_advisor.py          # model comparison on all 628 auctions (3-6 minutes)
+python experiments/experiment1.py          # experiment scripts (development data only; run from this folder)
+```
+
+## 2. Live forecast
+`live_forecast.py` predicts the final price of a running auction from the highest bid so far, the number of bids and the time elapsed. Median error of the final-price guess (`live_forecast_report.json`; cross-validated on all 628 auctions, so these figures are historical):
 
 | Time passed | Guess = current high bid | Guess = item median | Live forecast |
 |---|---|---|---|
@@ -238,67 +118,64 @@ final-price guess, on auctions not used for training:
 | 90% | 13.9% | 11.0% | 7.9% |
 | 97% | 5.4% | 11.0% | 5.4% |
 
-It helps most in the middle of an auction. At the very end the current bid is already the best guess,
-and the code automatically uses it. It needs bid-level data, so for now it only trains on `auction.csv`
-(later it could train on BidNow's own `bids` table).
+It helps most in the middle of an auction; near the end the current bid is already the best guess and is used automatically. It needs bid-level data.
 
 ## 3. Data simulator
-Learns from the real data (item and length mix, opening bids, price spread, bid counts, who bids, **when** bids
-arrive) and generates fake users, listings and bids. Some auctions are closed and some are still running "now"
-(about 19%). Same `--seed` and `--now` give the same output. Options: `--mode`, `--listings`, `--days`, `--users`,
-`--seed`, `--now`, `--out`, `--categories`, `--real-share`. Wrong values (for example `--users 5` or a broken `categories.json`) stop with a clear message; `--users` must be at least 100.
+`simulator.py` learns from the real data (item and length mix, opening bids, price spread, bid counts, when bids arrive, how concentrated bidders are) and writes fake `users.csv`, `listings.csv`, `bids.csv` (matching `schema.sql`) and `validation.csv`. Fake users are called `user_000001`, ...; no real bidder names are copied. About 19% of the listings are still running at "now".
 
-**Two modes**
-- `--mode ml` (default) uses three machine learning models trained on the real data (`sim_ml.py`):
-  1. **Price:** the price advisor's model (section 1), plus a real past error of similar auctions, gives the final price.
-  2. **Number of bids:** gradient boosting with Poisson loss, with a negative-binomial spread.
-  3. **Price over time:** gradient boosting *quantile* models learn how fast the highest bid climbs during an auction
-     (each fake auction gets its own speed, so its price path is smooth).
-  The length and the opening bid of an auction are also drawn together from a real auction, because in the real data
-  short auctions start much higher (3-day median opening bid 99, 7-day 9.99).
-- `--mode stats` uses only statistics and random sampling. It is faster and needs no scikit-learn, but its prices climb too slowly.
+```bash
+python simulator.py                                              # ML mode, 2000 listings over the last 30 days
+python simulator.py --mode stats                                 # statistics only, no scikit-learn
+python simulator.py --listings 5000 --days 60 --seed 7 --now 2026-12-01 --out sim_out
+python simulator.py --categories categories.json                 # add extra categories with ASSUMED prices
+python simulator.py --data my_auctions.csv                       # learn from another file in the auction.csv format
+```
+Options: `--mode`, `--listings`, `--days`, `--users` (at least 100), `--seed`, `--now`, `--out`, `--categories`, `--real-share`, `--data`. Invalid values stop with a clear message.
 
-**Why the machine learning mode exists (an honest finding).** While adding it I compared the first version with the
-real data on something I had not checked before: how the highest bid grows during an auction. The first version was wrong.
-Halfway through an auction the real highest bid is about 64% of the final price, but the statistical mode gave about 25%,
-and it gave 3-day auctions a 10 instead of a 99 opening bid. The validation now checks both. Do not use `--mode stats`
-for any chart of price over time.
+### Modes
+- **ML mode (`--mode ml`, default).** Three models from `sim_ml.py`: the Price Advisor's model plus a real past error gives the final price; gradient boosting with Poisson loss and a negative-binomial spread gives the number of bids; gradient-boosting quantile models give how fast the highest bid climbs (each auction gets its own speed). Length and opening bid are drawn together from a real auction, because short auctions start much higher (3-day median opening bid 99, 7-day 9.99). Takes about 15 seconds longer to start.
+- **Stats mode (`--mode stats`).** Statistics and random sampling only. Prices climb too slowly during an auction, so do not use it for charts of price over time.
 
-**Do the models learn something real?** Tested on auctions not used for training (`python sim_ml.py`):
-- Price over time (lower error is better): 0.0760 with no model, 0.0525 knowing only how far the auction has gone, 0.0480 with length, item, opening bid and number of bids.
-- Number of bids (lower is better): 6.54 with a constant average, 3.02 with the model.
-- Price: see section 1.
+### Bidders and bids
+- **Bidders.** A pool of fake users is sized from the real mean bids per bidder (`USER_POOL_FACTOR = 3.0`); each user's activity follows the real bids-per-bidder distribution raised to `ACTIVITY_POWER = 1.5`, so a few users bid a lot. For each auction the number of different bidders is the number of bids times a bidders-per-bid ratio taken from a random real auction, at least 2 when there are 2 or more bids. About one in eight users also sells; sellers never bid on their own listings; nobody outbids themselves twice in a row.
+- **Bid times.** Sampled from the real distribution of bid times for that auction length, so about half of the bids fall in the last day.
+- **Bid amounts.** Always rise within an auction, from the opening bid to the final price along the learned (ML) or statistical (stats) price path. Each bid beats the previous one by at least the **minimum increment**, which grows with the price (0.05 below $1, 0.25 below $5, 0.50 below $25, 1 below $100, 2.50 below $250, 5 below $500, 10 below $1,000, 25 below $2,500, 50 below $5,000, then 100).
+- **Whole-dollar rounding.** In the real development bids, 79.5% of bids of $1 or more are whole dollars (68%, 84%, 76% and 91% for bids under $10, $10-100, $100-500 and over $500). The simulator rounds a bid to a whole dollar with the real frequency of its amount group, estimated from the data it learns from. Rounding uses its own random stream (`[seed, 1]`), so it never changes any other random choice. A rounded bid is never below the opening bid or below the previous bid plus the minimum increment (if rounding would break that, it is rounded up to the next whole dollar). Bids under $1 are never rounded.
+- **Opening-bid protection.** No bid is ever below its listing's opening bid; this is one of the integrity checks.
 
-**Real vs simulated** (`sim_out/validation.csv`, closed auctions of the 3 real items; statistical mode on the right for comparison):
+### Reproducibility
+The same `--seed`, `--now` and data give byte-identical files (checked in the tests and by `simulator_validation.py`). A different `--now` shifts all timestamps and changes which listings are still running, so use the same `--now` when comparing runs.
 
-| Metric | Real | ML mode | Statistical mode |
+### Integrity checks
+Eleven checks run every time and the run stops if one fails: unique ids, every bidder and seller exists, bids rise within each auction, bids lie inside the auction window and not in the future, sellers never bid on their own listing, nobody outbids themselves in a row, `n_bids` matches the bid rows, no bid is below the start price, closed auctions end in the past with final price = highest bid and winner = last bidder, active auctions end in the future with no final price, and current price = highest bid so far.
+
+### Validation against real data
+```bash
+python simulator_validation.py
+```
+runs both modes with seeds 1, 2 and 3 (2000 listings each, `--now 2026-12-01`) on the **502 development auctions only** and checks that the same seed gives identical files. It writes `sim_out/validation.csv` (ML mode, seed 1), `sim_out/validation_stats.csv` (stats mode, seed 1) and `sim_out/validation_seeds.csv` (mean and spread over the 3 seeds, both modes, with extra bidder and whole-dollar metrics). Mean over 3 seeds:
+
+| Metric | Real (development) | ML mode | Stats mode |
 |---|---|---|---|
-| Highest bid / final price at 25% of the time | 0.49 | 0.58 | 0.15 |
-| ... at 50% | 0.64 | 0.67 | 0.25 |
-| ... at 75% | 0.76 | 0.74 | 0.36 |
-| ... at 90% | 0.86 | 0.82 | 0.52 |
-| Median opening bid, 3-day / 7-day auctions | 99 / 9.99 | 99 / 9.99 | 9.99 / 10 |
-| Median final price: Cartier / Palm Pilot / Xbox | 510 / 231.5 / 123.2 | 555 / 235 / 132 | 532 / 227 / 115 |
-| Mean bids per auction | 17.0 | 16.3 | 17.9 |
-| Share of bids in the last day / last hour | 50.3% / 16.0% | 51.2% / 16.2% | 50.2% / 15.5% |
-| Median bids if opening bid < 25% / > 60% of typical | 22 / 6 | 20 / 7 | 22 / 7 |
-| Share of bids from the top 10% of bidders | 38.1% | 36.8% | 36.5% |
-| Bids per bidder / bidders who bid only once | 3.15 / 42.8% | 3.35 / 34.9% | 3.46 / 34.1% |
+| Highest bid / final price at 25% / 50% / 75% / 90% of the time | 0.49 / 0.63 / 0.77 / 0.86 | 0.57 / 0.66 / 0.73 / 0.81 | 0.15 / 0.24 / 0.36 / 0.50 |
+| Median opening bid, 3-day / 7-day auctions | 99 / 9.99 | 99 / 9.99 | 9.99 / 9.99 |
+| Median final price: Cartier / Palm Pilot / Xbox | 500 / 232 / 122.5 | 549 / 236 / 130 | 540 / 226 / 120 |
+| Mean bids per auction | 16.9 | 16.6 | 17.6 |
+| Share of bids in the last day / last hour | 49.9% / 15.9% | 50.4% / 15.9% | 50.9% / 16.4% |
+| Median bids if opening bid < 25% / > 60% of typical | 22 / 6 | 21 / 6 | 21 / 7 |
+| Whole-dollar bids (of $1 or more) | 79.5% | 83.0% | 81.3% |
+| Different bidders per auction (mean) | 8.2 | 9.4 | 10.0 |
+| Different bidders in auctions with 41+ bids | 14.7 | 25.9 | 23.8 |
+| Bids per bidder / bidders who bid only once | 2.99 / 43.1% | 3.20 / 34.8% | 3.23 / 35.1% |
+| Share of bids from the top 10% of bidders | 36.7% | 34.2% | 34.6% |
 
-Each run uses a different "now", so the ML column moves a little from run to run. Where it is still off: the Cartier price runs about 9% and the Xbox price about 7% above the real
-median (the real Cartier median is itself uncertain, about 450 to 630, because there are only 136 auctions); the link between opening bid and
-final price now matches the real data for the Xbox (0.17 against 0.17) but is too strong for Cartier (0.38 against 0.28); bidder behaviour is only approximate
-(the real sample is small).
-
-**Other features:** 11 built-in checks run every time (bids rise, sellers never bid on their own listing, final price = highest bid, ...)
-and the run stops if any fails. `python simulator.py --categories categories.json` adds Smartphone, Laptop, Bicycle, etc. Their prices in
-`categories.json` are **assumed placeholders, not measured**; their listings are marked `price_basis = 'assumed'`. Replace the numbers
-with real ones from your research.
-
-**Limits to say out loud:** bid amounts only go up (the real data has proxy-bidding noise); behaviour is learned from 3 old US items;
-activity ramps up during the first days of the window because the simulated site "launches" at its start; the sample data is a
-snapshot, so rerun `simulator.py` to refresh "now". ML mode takes about 15 seconds to train before it generates, and about 2 minutes
-for 20,000 listings.
+### Simulator limitations
+- Behaviour is learned from 3 old US items; extra categories borrow it and use ASSUMED prices (`categories.json`, marked `price_basis = 'assumed'`), which are placeholders, not measurements.
+- Auctions with many bids get too many different bidders (about 26 against 15 real in ML mode for 41+ bids), and bidders are somewhat less concentrated than in the real data (35% of bidders bid only once against 43% real; the top 10% of bidders place 34% of the bids against 37% real).
+- ML-mode final prices run about 10% (Cartier) and 6% (Xbox) above the real medians; the real Cartier median is itself uncertain (136 auctions). Rounding adds about 0.5% to ML final prices on average.
+- Early in an auction the ML-mode highest bid is higher than in the real data (0.57 against 0.49 at 25% of the time).
+- Bid and listing ids are assigned listing by listing, not in time order. Real proxy-bidding noise (bids that do not rise) is not modelled. Users only bid and sell: no messages, favorites or views.
+- ML mode needs about 15 seconds to train and about 2 minutes for 20,000 listings. Unless `--data` points to a development-only file, `simulator.py` learns from every auction in the file it is given; `simulator_validation.py` always uses development auctions only.
 
 ## 4. Database and dashboards
 ```bash
@@ -306,9 +183,11 @@ python simulator.py
 ./load_db.sh "postgresql://USER:PASSWORD@localhost:5432/DBNAME"      # needs psql; creates tables and loads sim_out
 psql "postgresql://USER:PASSWORD@localhost:5432/DBNAME" -f queries.sql
 ```
-Or with Docker: `docker compose up -d`, then open http://localhost:3000 (Metabase) and add PostgreSQL
-(host `db`, database/user/password `bidnow`). Paste the queries from `queries.sql` as SQL questions.
+Or with Docker: `docker compose up -d`, then open http://localhost:3000 (Metabase) and add PostgreSQL (host `db`, database/user/password `bidnow`, a throwaway local database) and paste queries from `queries.sql`. `schema.sql` is a draft to agree on with the Core team.
+`schema.sql`, `load_db.sh` and the 8 queries were run on PostgreSQL 18.4 with simulator output; `docker-compose.yml` and Metabase were not tested.
 
-**What was tested:** `schema.sql`, `load_db.sh` and all 8 queries ran on a real PostgreSQL 18.4 with the sample
-data (32,359 users, 2,000 listings, about 30,000 bids; all constraints passed). Query 7 treats the time of the newest bid as "now", so it also works on an older snapshot. **Not tested:** `docker-compose.yml`
-and Metabase, because Docker is not available in my workspace. If Docker complains, check the file paths first.
+## 5. Tests
+```bash
+python test_project.py
+```
+60 checks (about 2 minutes): input handling, Price Advisor quality and range behaviour, opening-bid protection, live forecast, evaluation-protocol guards, simulator integrity, same-seed reproducibility, bidder-set validity, whole-dollar rounding (share, minimum increment, opening bid, price effect) and model quality guards. Tests fit and evaluate on the 502 development auctions only; they never score the holdout and never create `holdout_result.json`. The tests retrain with `--no-eval`, which rewrites the saved models and reports, and restore the originals afterwards.

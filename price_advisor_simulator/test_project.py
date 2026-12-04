@@ -45,6 +45,13 @@ def run_checks():
     a = pa.load_auctions(HERE / "auction.csv")
     check("real data: 628 auctions, 3 items", len(a) == 628 and a.item.nunique() == 3, f"{len(a)}")
 
+    # Routine tests never fit or score on the locked holdout: every training, evaluation and simulator run below uses
+    # the 502 development auctions only (the holdout ids are used just to leave those auctions out).
+    import evaluation_protocol as ep
+    dev, _ = ep.load_split()
+    dev_csv = tmp / "auction_dev.csv"
+    pd.read_csv(HERE / "auction.csv", encoding="utf-8-sig").pipe(lambda d: d[d.auctionid.isin(dev.auctionid)]).to_csv(dev_csv, index=False)
+
     rng = np.random.default_rng(0)
     rows = "\r\n".join(f"Bike;{rng.choice([3, 5, 7])};{str(round(rng.uniform(1, 20), 2)).replace('.', ',')};"
                        f"{str(round(rng.uniform(80, 200), 2)).replace('.', ',')}" for _ in range(30))
@@ -60,7 +67,7 @@ def run_checks():
         check("header-only file gives a clear error", True)
 
     # ---- price advisor
-    r = run("price_advisor.py", "train", "--no-eval")
+    r = run("price_advisor.py", "train", "--no-eval", "--data", dev_csv)
     check("price advisor trains", r.returncode == 0, r.stderr[-300:])
     out = json.loads(run("price_advisor.py", "predict", "--item", "Xbox game console", "--days", 7, "--openbid", 9.99).stdout)
     lo, hi = out["range_80pct"]
@@ -73,7 +80,7 @@ def run_checks():
     check("unknown item gives a clear error", r.returncode != 0 and "unknown item" in r.stderr)
 
     # ---- price advisor quality, honesty of ranges, new model internals (one repeat of each validation, ~30 s)
-    full = pa.load_auctions(HERE / "auction.csv")
+    full = dev  # development auctions only
     for grouped in (False, True):
         tag = "strict (unseen opening bids)" if grouped else "ordinary"
         rep = pa.evaluate(full, repeats=1, seed=5, grouped=grouped)
@@ -135,7 +142,7 @@ def run_checks():
           old.predict("Xbox game console", 7, 9.99)["expected_final_price"] > 0)
 
     # ---- live forecast
-    r = run("live_forecast.py", "train")
+    r = run("live_forecast.py", "train", "--data", dev_csv)
     check("live forecast trains", r.returncode == 0, r.stderr[-300:])
     r = run("live_forecast.py", "predict", "--item", "Xbox game console", "--days", 7, "--openbid", 0,
             "--elapsed", 3, "--high", 0, "--bids", 0)
@@ -149,7 +156,7 @@ def run_checks():
     for name, extra in {"stats": ["--mode", "stats"], "ml": ["--mode", "ml", "--categories", "categories.json"]}.items():
         for rep in (1, 2):
             d = tmp / f"{name}{rep}"
-            r = run("simulator.py", *extra, "--listings", 400, "--seed", 5, "--now", "2026-11-27", "--out", d)
+            r = run("simulator.py", *extra, "--data", dev_csv, "--listings", 400, "--seed", 5, "--now", "2026-11-27", "--out", d)
             check(f"simulator {name}: runs and passes its 11 integrity checks (run {rep})",
                   r.returncode == 0 and "all 11 passed" in r.stdout, (r.stderr or r.stdout)[-300:])
             outs[(name, rep)] = d
@@ -162,19 +169,19 @@ def run_checks():
     check("closed auctions have winner and final price; active ones do not",
           L[L.status == "closed"].final_price.notna().all() and L[L.status == "active"].final_price.isna().all())
     for bad in (["--users", 5], ["--listings", 0], ["--days", 0], ["--real-share", 2]):
-        r = run("simulator.py", "--mode", "stats", *bad, "--out", tmp / "bad")
+        r = run("simulator.py", "--mode", "stats", "--data", dev_csv, *bad, "--out", tmp / "bad")
         check(f"simulator rejects {bad}", r.returncode != 0 and "Traceback" not in r.stderr)
     d = tmp / "small"
-    r = run("simulator.py", "--mode", "stats", "--users", 100, "--listings", 200, "--out", d)
+    r = run("simulator.py", "--mode", "stats", "--data", dev_csv, "--users", 100, "--listings", 200, "--out", d)
     check("simulator works with the smallest allowed user pool (no endless loop)", r.returncode == 0, r.stderr[-300:])
     badcat = tmp / "badcat.json"
     badcat.write_text(json.dumps({"categories": {"X": {"like": "Nope", "median_price": 5, "price_sigma": .5, "weight": 1}}}))
-    r = run("simulator.py", "--mode", "stats", "--categories", badcat, "--out", tmp / "bad2")
+    r = run("simulator.py", "--mode", "stats", "--data", dev_csv, "--categories", badcat, "--out", tmp / "bad2")
     check("bad categories.json gives a clear error", r.returncode != 0 and "Traceback" not in r.stderr and "like" in r.stderr)
 
     # ---- model quality guards (stop silent regressions). Needs a bigger run: with few listings the medians are noise.
     d = tmp / "quality"
-    r = run("simulator.py", "--mode", "ml", "--listings", 2000, "--seed", 5, "--now", "2026-11-27", "--out", d)
+    r = run("simulator.py", "--mode", "ml", "--data", dev_csv, "--listings", 2000, "--seed", 5, "--now", "2026-11-27", "--out", d)
     v = pd.read_csv(d / "validation.csv").set_index("metric")
     r50 = v.loc["highest bid / final price at 50% of the time"]
     check("ML mode: price-over-time is close to real at 50% of the time", abs(r50.real - r50.simulated) < 0.12,
@@ -183,7 +190,6 @@ def run_checks():
     check("ML mode: 3-day opening bids are realistic (not ~10)", v3.simulated > 50, f"{v3.simulated}")
 
     # ---- evaluation protocol: locked holdout, fixed development splits, once-only guard
-    import evaluation_protocol as ep
     result_before = ep.RESULT_FILE.read_bytes() if ep.RESULT_FILE.exists() else None  # must be identical after the tests
     full = pa.load_auctions(HERE / "auction.csv", keep_id=True)
     check("keep_id adds unique auction ids and leaves the other columns unchanged",
@@ -228,6 +234,42 @@ def run_checks():
     check("results are labelled as a historical, biased baseline for the hybrid", "historical" in ep.BIASED and "optimistic" in ep.BIASED)
     after = ep.RESULT_FILE.read_bytes() if ep.RESULT_FILE.exists() else None
     check("the tests did not create, change or delete holdout_result.json", after == result_before)
+
+    # ---- simulator: bidder counts by auction size and whole-dollar bids (development auctions only, never holdout outcomes)
+    import simulator as sm
+    real_dev = sm.load_real(dev_csv)
+    pd_ = sm.fit_params(real_dev)
+    when = pd.Timestamp("2026-11-27", tz="UTC")
+    per = real_dev.groupby("auctionid").agg(n=("bid", "size"), nb=("bidder", "nunique"))
+    u_, l_, b_ = sm.simulate(pd_, 300, 30, 5, when)
+    nb = b_.groupby("listing_id").agg(n=("bid_id", "size"), nb=("bidder_id", "nunique"))
+    check("simulated auctions keep valid bidder sets: 2+ bidders when 2+ bids, never more bidders than bids",
+          bool(((nb.n < 2) | (nb.nb >= 2)).all() and (nb.nb <= nb.n).all() and all(ok for _, ok in sm.check_integrity(u_, l_, b_, when))))
+    target = pd_["whole_share"]
+    b10 = real_dev.bid[real_dev.bid.between(10, 100, inclusive="left")]
+    check("whole-dollar share is estimated from the development bids",
+          abs(target[1] - (b10 == b10.round()).mean()) < 1e-9 and 0 < target.min() and target.max() < 1, f"{target.round(3)}")
+    rng_, rr = np.random.default_rng(0), np.random.default_rng(1)
+    ladders = [sm.bid_path(rng_, int(rng_.integers(2, 40)), ob, ob + float(rng_.uniform(5, 600)), target, rr)
+               for ob in rng_.choice([0.01, 1, 9.99, 25, 99, 100.5], 300)]
+    first_ok = all(a[0] >= 0.01 for a in ladders)
+    steps_ok = all(all(a[i] - a[i - 1] >= sm.min_increment(a[i - 1]) - 1e-9 for i in range(1, len(a))) for a in ladders)
+    allb = np.concatenate([a for a in ladders])
+    share = float(np.mean(allb[allb >= 1] == np.round(allb[allb >= 1])))
+    check("rounded bid ladders keep the minimum step and rise strictly", first_ok and steps_ok)
+    check("share of whole-dollar bids is near the real share, and cents-only bids are almost never whole",
+          0.6 < share < 0.95 and np.mean(np.concatenate([sm.bid_path(np.random.default_rng(i), 12, 5.0, 300.0)[1:-1] for i in range(100)]) % 1 == 0) < 0.1,
+          f"{share:.2f}")
+    ob_fixed = sm.bid_path(np.random.default_rng(9), 8, 99.5, 250.0, target, np.random.default_rng(2))
+    check("no bid is below the opening bid", ob_fixed[0] >= 99.5 and min(ob_fixed) >= 99.5)
+    q = dict(pd_); q["whole_share"] = None
+    _, la, _ = sm.simulate(pd_, 600, 30, 5, when)
+    _, lb, _ = sm.simulate(q, 600, 30, 5, when)
+    la, lb = la.set_index("listing_id"), lb.set_index("listing_id")
+    cl = la.status == "closed"
+    change = (la.final_price[cl] - lb.final_price[cl]) / lb.final_price[cl]
+    check("rounding changes only bid amounts: same bid counts and opening bids, final prices move by under 1% on average",
+          bool((la.n_bids == lb.n_bids).all() and (la.start_price == lb.start_price).all() and abs(change.mean()) < 0.01), f"{100 * change.mean():.3f}%")
 
     n_bad = results.count(False)
     print(f"\n{len(results) - n_bad}/{len(results)} checks passed")
