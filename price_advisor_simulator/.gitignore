@@ -5,6 +5,6 @@ model.joblib
 live_model.joblib
 # simulator output is regenerated with `python simulator.py`; keep only the comparison with the real data
 sim_out/*
-!sim_out/validation.csv
+!sim_out/validation*.csv
 .ipynb_checkpoints/
 .venv/

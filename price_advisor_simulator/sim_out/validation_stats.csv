@@ -1,0 +1,19 @@
+metric,real,simulated
+median final price - Cartier wristwatch,500.0,517.0
+median final price - Palm Pilot M515 PDA,232.0,225.72
+median final price - Xbox game console,122.5,120.61
+mean bids per auction,16.888,17.739
+median distinct bidders per auction,8.0,8.0
+share of bids in the last day,0.499,0.506
+share of bids in the last hour,0.159,0.163
+median bids when opening bid < 25% of typical price,22.0,22.0
+median bids when opening bid > 60% of typical price,6.0,7.0
+highest bid / final price at 25% of the time,0.49,0.144
+highest bid / final price at 50% of the time,0.631,0.236
+highest bid / final price at 75% of the time,0.769,0.356
+highest bid / final price at 90% of the time,0.863,0.499
+"median opening bid, 3-day auctions",99.0,9.99
+"median opening bid, 7-day auctions",9.99,9.99
+bids per bidder (average),2.994,3.301
+share of bids from the top 10% of bidders,0.367,0.348
+share of bidders who bid only once,0.431,0.346

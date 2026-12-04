@@ -22,6 +22,7 @@ Output (CSV, matches schema.sql): users.csv, listings.csv, bids.csv, validation.
 
 Simplifications (say these when presenting):
   * Bid amounts always increase (the real data has proxy-bidding noise).
+  * A share of bids is rounded to whole dollars, as often as in the real data (by amount size).
   * Real behaviour is learned from only 3 item types; extra categories (categories.json)
     borrow that behaviour and use ASSUMED prices, marked price_basis='assumed'.
   * Users only bid and sell; no messages, favorites, or views.
@@ -39,6 +40,7 @@ BUCKET_EDGES = [0.05, 0.25, 0.6, 0.9]  # opening bid as a share of the item's ty
 ACTIVITY_POWER = 1.5
 USER_POOL_FACTOR = 3.0
 MIN_USERS = 100  # an auction can have up to ~90 different bidders plus its seller
+WHOLE_EDGES = [10, 100, 500]  # bid amounts are grouped like this to measure how often real bids are whole dollars
 
 
 # ---------------------------------------------------------------- learning
@@ -68,6 +70,7 @@ def fit_params(df):
     p["nbids_bucket"] = {b: g.n_bids.values for b, g in a.groupby("bucket")}
     p["nbids_dur_factor"] = {d: float(v.mean() / a.n_bids.mean()) for d, v in p["nbids_by_dur"].items()}
     p["bidder_ratio"] = (a.n_bidders / a.n_bids).values
+    p["whole_share"] = whole_dollar_share(df.bid)
     p["u_by_dur"] = {d: (g.bidtime / d).clip(0, 0.999999).values for d, g in df.groupby("duration_days")}
     p["ratings"] = df.bidderrate.dropna().clip(lower=0).astype(int).values
     per_bidder = df.groupby("bidder").size()
@@ -76,6 +79,14 @@ def fit_params(df):
     p["mean_bids"] = float(a.n_bids.mean())
     p["p_single_at_open"] = float((a.price <= a.openbid).mean())
     return p
+
+
+def whole_dollar_share(bids):
+    """How often real bids are whole dollars, for each amount group in WHOLE_EDGES (bids under 1 are never rounded)."""
+    b = bids[bids >= 1].values
+    band = np.searchsorted(WHOLE_EDGES, b, side="right")
+    whole = b == np.round(b)
+    return np.array([whole[band == i].mean() if (band == i).any() else whole.mean() for i in range(len(WHOLE_EDGES) + 1)])
 
 
 def build_profiles(p, categories, real_share):
@@ -129,7 +140,26 @@ def min_increment(x):
     return 100
 
 
-def bid_path(rng, n, openbid, price):
+def round_amounts(x, openbid, whole, rng):
+    """Cents, or a whole dollar for the share of bids that real bidders round (whole = share per amount group).
+    Every bid still beats the previous one by the minimum step and none is below the opening bid."""
+    if whole is None:
+        return np.round(x, 2)
+    pick = rng.random(len(x))
+    out = np.empty(len(x))
+    for i, v in enumerate(x):
+        floor = round(float(openbid if i == 0 else out[i - 1] + min_increment(out[i - 1])), 2)
+        if v >= 1 and pick[i] < whole[np.searchsorted(WHOLE_EDGES, v, side="right")]:
+            v = float(np.round(v))
+            if v < floor:
+                v = float(np.ceil(floor))
+        else:
+            v = max(round(float(v), 2), floor)
+        out[i] = v
+    return out
+
+
+def bid_path(rng, n, openbid, price, whole=None, round_rng=None):
     """n increasing bid amounts starting near openbid and ending at ~price."""
     if n == 1:
         return np.array([round(max(openbid, price, 0.01), 2)])
@@ -140,7 +170,7 @@ def bid_path(rng, n, openbid, price):
     x[0] = max(openbid, x[0], 0.01)
     for i in range(1, n):
         x[i] = max(x[i], x[i - 1] + min_increment(x[i - 1]))
-    return np.round(x, 2)
+    return round_amounts(x, openbid, whole, round_rng)
 
 
 def draw_unique(rng, cdf, k, banned):
@@ -186,6 +216,7 @@ def make_users(rng, p, n_listings, days, now, n_users=None):
 def simulate(p, n_listings, days, seed, now, n_users=None, categories=None, real_share=1.0):
     """MODE 'stats': statistics and random sampling only (no machine learning)."""
     rng = np.random.default_rng(seed)
+    round_rng = np.random.default_rng([seed, 1])  # its own stream, so rounding never changes the other random choices
     users, cdf, sellers = make_users(rng, p, n_listings, days, now, n_users)
 
     profiles, pw = build_profiles(p, categories, real_share)
@@ -209,7 +240,7 @@ def simulate(p, n_listings, days, seed, now, n_users=None, categories=None, real
                 n = int(round(rng.choice(p["nbids_bucket"][bucket]) * p["nbids_dur_factor"][dur]))
             n = max(2, n)
         openbid = max(round(openbid, 2), 0.01)
-        amounts = bid_path(rng, n, openbid, price)
+        amounts = bid_path(rng, n, openbid, price, p["whole_share"], round_rng)
 
         seller = int(rng.choice(sellers))
         starts = now - pd.Timedelta(days=float(rng.uniform(0, days)))
@@ -241,18 +272,19 @@ def simulate(p, n_listings, days, seed, now, n_users=None, categories=None, real
     return users, listings, bids
 
 
-def amounts_from_progress(openbid, price, g):
+def amounts_from_progress(openbid, price, g, whole=None, round_rng=None):
     """Turn "share of the climb reached" into money: rising bid amounts that end at the final price."""
     x = openbid + (price - openbid) * g
     x[0] = max(openbid, x[0], 0.01)
     for i in range(1, len(x)):
         x[i] = max(x[i], x[i - 1] + min_increment(x[i - 1]))  # every bid beats the previous one by a minimum step
-    return np.round(x, 2)
+    return round_amounts(x, openbid, whole, round_rng)
 
 
 def simulate_ml(p, models, n_listings, days, seed, now, n_users=None, categories=None, real_share=1.0):
     """MODE 'ml': prices, number of bids and the price-over-time curve come from learned models (see sim_ml.py)."""
     rng = np.random.default_rng(seed)
+    round_rng = np.random.default_rng([seed, 1])
     users, cdf, sellers = make_users(rng, p, n_listings, days, now, n_users)
     profiles, pw = build_profiles(p, categories, real_share)
 
@@ -303,7 +335,7 @@ def simulate_ml(p, models, n_listings, days, seed, now, n_users=None, categories
 
     multi = [s for s in specs if s["n"] >= 2]  # pass 2: learned price-over-time curve for all auctions at once
     for s, g in zip(multi, models.path_progress(multi, rng)):
-        s["amounts"] = amounts_from_progress(s["openbid"], s["price"], g)
+        s["amounts"] = amounts_from_progress(s["openbid"], s["price"], g, p["whole_share"], round_rng)
     for s in specs:
         if s["n"] == 1:
             s["amounts"] = np.array([round(max(s["openbid"], s["price"], 0.01), 2)])

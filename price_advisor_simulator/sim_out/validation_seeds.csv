@@ -1,0 +1,34 @@
+metric,real,ml mean,ml sd,stats mean,stats sd
+bidders per auction (mean),8.1554,9.4113,0.0563,10.0026,0.1644
+bidders per auction (p90),14.0,19.3333,0.5774,19.6667,0.5774
+single-bidder auctions %,3.7849,3.6273,0.1606,4.0508,0.414
+"bidders, 1-3 bids",1.7959,1.6339,0.0195,1.6044,0.0506
+"bidders, 4-6 bids",3.4468,2.8927,0.1385,2.8528,0.0341
+"bidders, 7-10 bids",4.7206,4.7428,0.0422,4.7284,0.1122
+"bidders, 11-15 bids",7.1538,7.28,0.2002,7.1625,0.0482
+"bidders, 16-25 bids",9.8994,11.4373,0.1248,11.3779,0.1994
+"bidders, 26-40 bids",13.1,17.5144,0.2498,17.4503,0.7536
+"bidders, 41-200 bids",14.7143,25.8938,1.1944,23.7933,2.0242
+whole-dollar bids %,79.5248,82.9522,0.258,81.3415,0.1328
+"whole-dollar %, amount <10",68.4211,65.8839,1.817,70.7263,0.5999
+"whole-dollar %, amount 10-100",84.4541,88.6891,0.1758,86.2101,0.2361
+"whole-dollar %, amount 100-500",75.7763,78.8871,0.2592,77.3671,0.0923
+"whole-dollar %, amount 500+",91.3621,94.4771,0.0892,90.9737,0.7079
+median final price - Cartier wristwatch,500.0,549.3333,10.0664,539.6167,25.2436
+median final price - Palm Pilot M515 PDA,232.0,235.6667,1.5275,226.24,0.6729
+median final price - Xbox game console,122.5,130.1883,0.3262,120.34,6.2094
+mean bids per auction,16.888,16.6157,0.0784,17.5717,0.1655
+median distinct bidders per auction,8.0,8.0,0.0,8.3333,0.5774
+share of bids in the last day,0.499,0.5037,0.0049,0.5087,0.0031
+share of bids in the last hour,0.159,0.1593,0.0012,0.1643,0.0023
+median bids when opening bid < 25% of typical price,22.0,21.0,0.0,21.3333,0.5774
+median bids when opening bid > 60% of typical price,6.0,6.3333,0.5774,7.0,0.0
+highest bid / final price at 25% of the time,0.49,0.5673,0.0122,0.1497,0.0074
+highest bid / final price at 50% of the time,0.631,0.6593,0.011,0.236,0.005
+highest bid / final price at 75% of the time,0.769,0.7277,0.0081,0.359,0.0061
+highest bid / final price at 90% of the time,0.863,0.81,0.0078,0.5013,0.0049
+"median opening bid, 3-day auctions",99.0,99.0,0.0,9.99,0.0
+"median opening bid, 7-day auctions",9.99,9.99,0.0,9.9933,0.0058
+bids per bidder (average),2.994,3.1947,0.0767,3.2283,0.0702
+share of bids from the top 10% of bidders,0.367,0.3423,0.0021,0.3457,0.0025
+share of bidders who bid only once,0.431,0.348,0.0123,0.351,0.0056

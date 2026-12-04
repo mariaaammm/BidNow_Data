@@ -1,0 +1,45 @@
+validation,group_type,group,n,point_below_pct,lower_below_pct,point_below_sd_over_repeats,auctions_below_in_every_repeat,auctions_below_in_some_repeat,point_gap_mean_usd,point_gap_median_usd,point_gap_mean_pct_of_openbid,point_gap_median_pct_of_openbid,lower_gap_mean_usd,lower_gap_median_usd,lower_gap_mean_pct_of_openbid,lower_gap_median_pct_of_openbid,whole_range_below_pct
+ordinary,overall,all,502,4.701,17.012,0.109,22,24,11.759,10.065,5.132,4.337,73.034,31.793,14.631,13.187,0.04
+ordinary,item,Cartier wristwatch,109,0.0,23.853,0.0,0,0,,,,,181.76,65.96,19.07,15.8,0.0
+ordinary,item,Palm Pilot M515 PDA,274,7.591,15.912,0.163,20,21,11.045,9.495,4.418,3.877,26.93,30.147,11.319,12.719,0.073
+ordinary,item,Xbox game console,119,2.353,13.277,0.376,2,3,17.065,16.888,10.44,10.77,21.339,11.199,16.467,11.312,0.0
+ordinary,opening-bid band,under 5%,234,0.0,0.0,0.0,0,0,,,,,,,,,0.0
+ordinary,opening-bid band,5-25%,56,0.0,0.0,0.0,0,0,,,,,,,,,0.0
+ordinary,opening-bid band,25-60%,65,0.0,10.462,0.0,0,0,,,,,26.21,23.812,10.588,10.916,0.0
+ordinary,opening-bid band,60-90%,90,0.0,26.0,0.0,0,0,,,,,16.732,7.989,8.692,7.678,0.0
+ordinary,opening-bid band,over 90%,57,41.404,96.842,0.961,22,24,11.759,10.065,5.132,4.337,102.668,40.324,17.647,15.264,0.351
+ordinary,item x band,Cartier wristwatch | under 5%,50,0.0,0.0,0.0,0,0,,,,,,,,,0.0
+ordinary,item x band,Cartier wristwatch | 5-25%,18,0.0,0.0,0.0,0,0,,,,,,,,,0.0
+ordinary,item x band,Cartier wristwatch | 25-60%,20,0.0,34.0,0.0,0,0,,,,,26.21,23.812,10.588,10.916,0.0
+ordinary,item x band,Cartier wristwatch | over 90%,18,0.0,90.0,0.0,0,0,,,,,267.14,131.744,22.507,19.286,0.0
+ordinary,item x band,Palm Pilot M515 PDA | under 5%,144,0.0,0.0,0.0,0,0,,,,,,,,,0.0
+ordinary,item x band,Palm Pilot M515 PDA | 5-25%,16,0.0,0.0,0.0,0,0,,,,,,,,,0.0
+ordinary,item x band,Palm Pilot M515 PDA | 25-60%,15,0.0,0.0,0.0,0,0,,,,,,,,,0.0
+ordinary,item x band,Palm Pilot M515 PDA | 60-90%,64,0.0,13.438,0.0,0,0,,,,,6.525,2.931,3.337,1.472,0.0
+ordinary,item x band,Palm Pilot M515 PDA | over 90%,35,59.429,100.0,1.278,20,21,11.045,9.495,4.418,3.877,31.944,32.917,13.28,13.899,0.571
+ordinary,item x band,Xbox game console | under 5%,40,0.0,0.0,0.0,0,0,,,,,,,,,0.0
+ordinary,item x band,Xbox game console | 5-25%,22,0.0,0.0,0.0,0,0,,,,,,,,,0.0
+ordinary,item x band,Xbox game console | 25-60%,30,0.0,0.0,0.0,0,0,,,,,,,,,0.0
+ordinary,item x band,Xbox game console | 60-90%,23,0.0,51.304,0.0,0,0,,,,,9.793,8.719,9.786,8.87,0.0
+strict,overall,all,502,4.582,20.717,0.676,17,25,12.358,8.377,4.491,3.352,66.592,26.953,14.09,13.067,0.04
+strict,item,Cartier wristwatch,109,0.367,27.339,0.502,0,1,138.743,138.743,5.904,5.904,175.84,83.149,20.303,19.344,0.0
+strict,item,Palm Pilot M515 PDA,274,7.153,20.73,1.143,14,21,9.379,7.225,3.722,2.981,23.092,20.374,9.909,9.538,0.073
+strict,item,Xbox game console,119,2.521,14.622,0.0,3,3,14.971,15.251,9.322,10.167,21.492,13.716,17.1,13.717,0.0
+strict,opening-bid band,under 5%,234,0.0,0.0,0.0,0,0,,,,,,,,,0.0
+strict,opening-bid band,5-25%,56,0.0,0.0,0.0,0,0,,,,,,,,,0.0
+strict,opening-bid band,25-60%,65,0.0,13.846,0.0,0,0,,,,,26.364,24.398,10.478,11.601,0.0
+strict,opening-bid band,60-90%,90,0.0,42.444,0.0,0,0,,,,,14.154,5.281,7.764,4.792,0.0
+strict,opening-bid band,over 90%,57,40.351,99.649,5.949,17,25,12.358,8.377,4.491,3.352,108.233,42.139,18.918,15.45,0.351
+strict,item x band,Cartier wristwatch | under 5%,50,0.0,0.0,0.0,0,0,,,,,,,,,0.0
+strict,item x band,Cartier wristwatch | 5-25%,18,0.0,0.0,0.0,0,0,,,,,,,,,0.0
+strict,item x band,Cartier wristwatch | 25-60%,20,0.0,45.0,0.0,0,0,,,,,26.364,24.398,10.478,11.601,0.0
+strict,item x band,Cartier wristwatch | over 90%,18,2.222,98.889,3.043,0,1,138.743,138.743,5.904,5.904,268.486,153.046,25.33,24.413,0.0
+strict,item x band,Palm Pilot M515 PDA | under 5%,144,0.0,0.0,0.0,0,0,,,,,,,,,0.0
+strict,item x band,Palm Pilot M515 PDA | 5-25%,16,0.0,0.0,0.0,0,0,,,,,,,,,0.0
+strict,item x band,Palm Pilot M515 PDA | 25-60%,15,0.0,0.0,0.0,0,0,,,,,,,,,0.0
+strict,item x band,Palm Pilot M515 PDA | 60-90%,64,0.0,34.062,0.0,0,0,,,,,7.704,4.042,3.983,2.309,0.0
+strict,item x band,Palm Pilot M515 PDA | over 90%,35,56.0,100.0,8.944,14,21,9.379,7.225,3.722,2.981,32.676,32.224,13.6,13.427,0.571
+strict,item x band,Xbox game console | under 5%,40,0.0,0.0,0.0,0,0,,,,,,,,,0.0
+strict,item x band,Xbox game console | 5-25%,22,0.0,0.0,0.0,0,0,,,,,,,,,0.0
+strict,item x band,Xbox game console | 25-60%,30,0.0,0.0,0.0,0,0,,,,,,,,,0.0
+strict,item x band,Xbox game console | 60-90%,23,0.0,58.261,0.0,0,0,,,,,11.123,10.473,11.186,10.456,0.0
