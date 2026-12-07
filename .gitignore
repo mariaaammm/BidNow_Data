@@ -17,3 +17,4 @@ plugins/
 *.joblib
 category_map/data/
 analytics/reports/
+category_map/data/
