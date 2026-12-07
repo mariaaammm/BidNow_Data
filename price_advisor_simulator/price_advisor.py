@@ -59,8 +59,8 @@ def read_table(path) -> pd.DataFrame:
     raise ValueError(f"{path}: cannot read the file ({last})")
 
 
-def load_auctions(*paths) -> pd.DataFrame:
-    """Return one row per auction: item, duration_days, openbid, price, n_bids."""
+def load_auctions(*paths, keep_id=False) -> pd.DataFrame:
+    """Return one row per auction: item, duration_days, openbid, price, n_bids (and auctionid if keep_id)."""
     frames = []
     for p in paths or [DEFAULT_DATA]:
         df = read_table(p)
@@ -69,11 +69,14 @@ def load_auctions(*paths) -> pd.DataFrame:
                 item=("item", "first"), auction_type=("auction_type", "first"),
                 openbid=("openbid", "first"), price=("price", "first"), n_bids=("bid", "count"))
             a["duration_days"] = a.auction_type.str.extract(r"(\d+)")[0].astype(float)
-            a = a.drop(columns="auction_type").reset_index(drop=True)
+            a = a.drop(columns="auction_type")
+            a = a.reset_index() if keep_id else a.reset_index(drop=True)
         else:
             missing = [c for c in REQUIRED if c not in df.columns]
             if missing:
                 raise ValueError(f"{p}: missing columns {missing}. Need at least {REQUIRED}")
+            if keep_id:
+                raise ValueError(f"{p}: auction ids are only available in the bid-level format")
             a = df.copy()
             if "n_bids" not in a:
                 a["n_bids"] = np.nan
@@ -179,9 +182,18 @@ class PriceAdvisor:
     def _predict_log(self, X):
         return np.mean([m.predict(X) for m in self.models], axis=0)
 
+    def _floor_low(self, low, high, openbid):
+        """The final price is never below the opening bid (true for every training auction), so the lower end of the range
+        is raised to it, but never above the upper end. Only the lower end changes. Skipped for training data where the
+        rule does not hold (and by models saved before this check existed, which were trained on data where it holds)."""
+        if not getattr(self, "price_floor_holds", True):
+            return low
+        return np.minimum(np.maximum(low, openbid), high)
+
     def fit(self, a: pd.DataFrame):
         a = a.reset_index(drop=True)
         self.items = sorted(a.item.unique())
+        self.price_floor_holds = bool((a.price.values >= a.openbid.values - 1e-9).all())
         self.medians = a.groupby("item").price.median().to_dict()
         self.counts = a.item.value_counts().to_dict()
         X = self._X(a.item, a.duration_days, a.openbid)
@@ -256,6 +268,7 @@ class PriceAdvisor:
         q_lo, q_hi = self.resid_q[item]
         expected, low, high = np.exp(mu), np.exp(mu + q_lo), np.exp(mu + q_hi)
         low, high = min(low, expected), max(high, expected)
+        low = float(self._floor_low(low, high, openbid))
         ratio = openbid / self.medians[item]
         suggested = nice(SUGGESTED_START_SHARE * expected)
         return {"item": item, "duration_days": duration_days, "opening_bid": openbid,
@@ -320,7 +333,8 @@ def evaluate(a: pd.DataFrame, repeats=2, seed=1, grouped=False):
         Xte = adv._X(ted.item, ted.duration_days, ted.openbid)
         mu = adv._predict_log(Xte)
         q = np.array([adv.resid_q[i] for i in ted.item])
-        P["model"][r, te], LO[r, te], HI[r, te] = np.exp(mu), np.exp(mu + q[:, 0]), np.exp(mu + q[:, 1])
+        P["model"][r, te], HI[r, te] = np.exp(mu), np.exp(mu + q[:, 1])
+        LO[r, te] = adv._floor_low(np.exp(mu + q[:, 0]), HI[r, te], ted.openbid.values)
         old = _legacy_model().fit(adv._X(trd.item, trd.duration_days, trd.openbid), np.log(trd.price.values))
         P["legacy_gb"][r, te] = np.exp(old.predict(Xte))
         m1 = trd.groupby("item").price.median()

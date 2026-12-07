@@ -93,6 +93,8 @@ def main():
     ap.add_argument("--out", default=str(HERE / "price_advisor_benchmark.csv"))
     args = ap.parse_args()
     a = pa.load_auctions(*args.data).reset_index(drop=True)
+    if (HERE / "holdout_auctions.csv").exists():
+        print("note: this historical comparison uses all auctions, including the locked holdout; do not use it for new decisions")
     items, y = sorted(a.item.unique()), a.price.values
     rng = np.random.default_rng(0)
     rows = []

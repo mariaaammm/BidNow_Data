@@ -1,0 +1,91 @@
+{
+  "holdout": {
+    "share": 0.2,
+    "salt": "bidnow-holdout-v1",
+    "tiers_per_item": "up to 3, at least 30 auctions per tier",
+    "selection": "inside every item/price-tier group, auctions are ordered by sha256(salt|auctionid) and the first 20% are held out",
+    "auctions": 126,
+    "ids_sha256": "73307433035fa495"
+  },
+  "development": {
+    "auctions": 502,
+    "per_item": {
+      "Palm Pilot M515 PDA": 274,
+      "Xbox game console": 119,
+      "Cartier wristwatch": 109
+    },
+    "folds": 5,
+    "repeats": 5,
+    "seed": 1000,
+    "split_fingerprint": "bf48091cb8a459d0",
+    "ordinary": "5-fold, balanced by item",
+    "strict": "5-fold, balanced by item; same item+opening bid never on both sides"
+  },
+  "strata": {
+    "Cartier wristwatch | tier 1 of 3": {
+      "auctions": 46,
+      "holdout": 9,
+      "development": 37
+    },
+    "Cartier wristwatch | tier 2 of 3": {
+      "auctions": 45,
+      "holdout": 9,
+      "development": 36
+    },
+    "Cartier wristwatch | tier 3 of 3": {
+      "auctions": 45,
+      "holdout": 9,
+      "development": 36
+    },
+    "Palm Pilot M515 PDA | tier 1 of 3": {
+      "auctions": 115,
+      "holdout": 23,
+      "development": 92
+    },
+    "Palm Pilot M515 PDA | tier 2 of 3": {
+      "auctions": 114,
+      "holdout": 23,
+      "development": 91
+    },
+    "Palm Pilot M515 PDA | tier 3 of 3": {
+      "auctions": 114,
+      "holdout": 23,
+      "development": 91
+    },
+    "Xbox game console | tier 1 of 3": {
+      "auctions": 50,
+      "holdout": 10,
+      "development": 40
+    },
+    "Xbox game console | tier 2 of 3": {
+      "auctions": 50,
+      "holdout": 10,
+      "development": 40
+    },
+    "Xbox game console | tier 3 of 3": {
+      "auctions": 49,
+      "holdout": 10,
+      "development": 39
+    }
+  },
+  "actual_price_third_edges": {
+    "Cartier wristwatch": [
+      390.0,
+      905.45
+    ],
+    "Palm Pilot M515 PDA": [
+      220.0,
+      240.0
+    ],
+    "Xbox game console": [
+      112.5,
+      132.51
+    ]
+  },
+  "versions": {
+    "python": "3.13.18",
+    "numpy": "2.5.3",
+    "pandas": "3.0.5",
+    "scikit-learn": "1.9.1"
+  }
+}
