@@ -16,3 +16,5 @@ plugins/
 .ipynb_checkpoints/
 *.joblib
 category_map/data/
+analytics/reports/
+category_map/data/
