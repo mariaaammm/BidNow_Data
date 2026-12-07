@@ -14,3 +14,4 @@ metabase.jar
 plugins/
 .pytest_cache/
 .ipynb_checkpoints/
+analytics/reports/
